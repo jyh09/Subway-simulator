@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>멀티 도시 광역 지하철 노선 설계 · 관제 · 경영 시뮬레이터 v3.6.1</title>
+<title>멀티 도시 광역 지하철 노선 설계 · 관제 · 경영 시뮬레이터 v3.6.2</title>
 <style>
   /* =====================================================================
      v3.4.1 — "metropolitan HUD" 3-tone design system
@@ -424,13 +424,16 @@
 
   /* ===================== SIDEBAR ===================== */
   #sidebar {
-    width: var(--sidebar-w); background: var(--paper-2);
+    width: var(--sidebar-w); min-width: 0; max-width: var(--sidebar-w); background: var(--paper-2);
     border-left: 1px solid var(--border-strong);
     display: flex; flex-direction: column; flex-shrink: 0; z-index: 25;
-    transition: width 0.2s ease, opacity 0.2s ease; overflow: hidden;
+    transition: width 0.2s ease, max-width 0.2s ease, opacity 0.2s ease; overflow: hidden;
     box-shadow: -8px 0 24px rgba(11, 18, 32, 0.06);
   }
-  #sidebar.collapsed { width: 0; border-left: none; opacity: 0; pointer-events: none; }
+  /* v3.6.2: 접힘 상태 — 폭 0 + visibility:hidden → 잘린 탭 글자·조각이 절대 남지 않음 */
+  #sidebar.collapsed { width: 0 !important; min-width: 0; max-width: 0; border-left: none; opacity: 0; pointer-events: none; visibility: hidden; }
+  #sidebar .tab-bar, #sidebar .tab-content { min-width: 0; }
+  #sidebar .tab-btn { min-width: 0; overflow: hidden; }
 
   .tab-bar {
     display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
@@ -830,6 +833,158 @@
     .tut-nav #tut-start { min-width: 0; }
   }
 
+  /* ===================== v3.6.2 PATCH: 하단 도구 독 · 건설 모드 · OSM 지표 오버레이 · 연령별 요금 · 국회 건의 ===================== */
+  :root { --dock-h: 56px; --tools-b: 56px; }
+
+  /* ---- v3.6.2: 하단 중앙 건설 도구 독 (프로그레시브 공개) ---- */
+  #build-dock {
+    position: absolute; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 14; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    width: max-content; max-width: calc(100% - 16px); pointer-events: none;
+  }
+  #build-dock > * { pointer-events: auto; }
+  .dock-main {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 6px 8px; border-radius: 20px;
+    background: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(16px) saturate(1.25); backdrop-filter: blur(16px) saturate(1.25);
+    border: 1px solid rgba(255, 255, 255, 0.82); box-shadow: var(--shadow-md);
+    max-width: 100%;
+  }
+  #build-dock .dock-btn {
+    height: 40px; padding: 0 13px; border-radius: 12px; font-size: 12.5px; font-weight: 800;
+    border: 1px solid var(--border-strong); background: #fff; color: #243149;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap;
+    cursor: pointer; flex-shrink: 0; letter-spacing: -0.01em; font-family: inherit;
+  }
+  #build-dock .dock-btn:hover { background: var(--paper-2); border-color: #b6c3d8; }
+  #build-dock .dock-btn.active, #build-dock .dock-btn.active:hover { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 10px rgba(47, 107, 255, 0.32); }
+  #build-dock .dock-btn.tg.active, #build-dock .dock-btn.tg.active:hover { background: var(--positive); border-color: var(--positive); color: #fff; box-shadow: 0 2px 8px rgba(14, 159, 138, 0.28); }
+  /* 노선 건설 = 주 행동 버튼: 더 크고 또렷하게 */
+  #build-dock #btn-dock-build {
+    height: 48px; min-height: 48px; padding: 0 22px; border-radius: 15px;
+    font-size: 15px; font-weight: 900; letter-spacing: -0.01em;
+    background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%); border: 1px solid #1d4ed8; color: #fff;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.38);
+  }
+  #build-dock #btn-dock-build:hover { background: linear-gradient(180deg, #2f74ee 0%, #1d4ed8 100%); }
+  #build-dock #btn-dock-build.active, #build-dock #btn-dock-build.active:hover {
+    background: linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%); border-color: #1e3a8a;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.22), 0 6px 18px rgba(30, 64, 175, 0.45);
+  }
+  #build-dock #btn-dock-select { height: 40px; min-width: 76px; }
+  #build-dock #btn-toggle-feas { height: 34px; padding: 0 11px; font-size: 11.5px; border-radius: 11px; background: var(--paper-2); border-color: var(--border); color: var(--text-sub); }
+  #build-dock #btn-toggle-feas.active, #build-dock #btn-toggle-feas.active:hover { background: var(--violet); border-color: var(--violet); color: #fff; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.28); }
+  #build-dock .dock-sep { width: 1px; height: 22px; background: rgba(15, 23, 42, 0.12); margin: 0 2px; flex-shrink: 0; }
+  /* 보조 도구 서브독 — 건설/편집 도구일 때만 펼쳐짐 */
+  .dock-sub {
+    display: none; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+    padding: 6px 8px; border-radius: 18px;
+    background: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
+    border: 1px solid rgba(255, 255, 255, 0.82); box-shadow: var(--shadow-md);
+    max-width: 100%;
+  }
+  #build-dock.sub-open .dock-sub { display: flex; animation: dockSubIn 0.16s ease-out; }
+  @keyframes dockSubIn { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
+  #build-dock .dock-sub .dock-btn { height: 40px; }
+  #build-dock #btn-lift-pen { border-style: dashed; border-color: #94a3b8; color: #334155; background: rgba(255, 255, 255, 0.8); }
+  #build-dock #btn-lift-pen:hover { border-style: solid; border-color: var(--accent); color: var(--accent-2); background: var(--accent-soft); }
+
+  /* ---- v3.6.2: 건설/편집 모드 시각 전환 (내부 테두리 글로우 + 은은한 틴트) ---- */
+  #map-wrap.mode-building::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 9;
+    box-shadow: inset 0 0 0 3px rgba(37, 99, 235, 0.55), inset 0 0 46px rgba(37, 99, 235, 0.14);
+  }
+  #map-wrap.mode-building.mode-branch::after { box-shadow: inset 0 0 0 3px rgba(124, 58, 237, 0.55), inset 0 0 46px rgba(124, 58, 237, 0.14); }
+  #map-wrap.mode-building.mode-insert::after { box-shadow: inset 0 0 0 3px rgba(13, 148, 136, 0.6), inset 0 0 46px rgba(13, 148, 136, 0.14); }
+  #map-wrap.mode-building.mode-delete::after { box-shadow: inset 0 0 0 3px rgba(220, 38, 38, 0.6), inset 0 0 46px rgba(220, 38, 38, 0.14); }
+  #map-wrap.mode-building.mode-depot::after { box-shadow: inset 0 0 0 3px rgba(217, 119, 6, 0.6), inset 0 0 46px rgba(217, 119, 6, 0.14); }
+  #map-wrap.mode-building #map-canvas { filter: brightness(0.985) saturate(1.04); }
+
+  /* 건설 모드 필 (상단 중앙) */
+  #build-mode-pill {
+    position: absolute; top: calc(var(--tools-b, 56px) + 10px); left: 50%; transform: translateX(-50%);
+    z-index: 15; display: none; align-items: center; gap: 8px;
+    width: max-content; max-width: calc(100% - 20px);
+    padding: 6px 7px 6px 14px; border-radius: 999px;
+    background: rgba(15, 23, 42, 0.92); color: #f8fafc;
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: var(--shadow-md);
+    font-size: 12.5px; font-weight: 800; line-height: 1.35;
+  }
+  #build-mode-pill.show { display: inline-flex; animation: modePillIn 0.18s ease-out; }
+  #build-mode-pill[data-mode="build"] { box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.55), var(--shadow-md); }
+  #build-mode-pill[data-mode="branch"] { box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.6), var(--shadow-md); }
+  #build-mode-pill[data-mode="insert"] { box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.6), var(--shadow-md); }
+  #build-mode-pill[data-mode="delete"] { box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.7), var(--shadow-md); }
+  #build-mode-pill[data-mode="depot"] { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.65), var(--shadow-md); }
+  #build-mode-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #btn-build-mode-done {
+    flex-shrink: 0; height: 30px; padding: 0 13px; border-radius: 999px; border: none;
+    background: #ffffff; color: #0f172a; font-weight: 900; font-size: 12px; cursor: pointer; font-family: inherit;
+  }
+  #btn-build-mode-done:hover { background: #e2e8f0; }
+  @keyframes modePillIn { from { opacity: 0; transform: translateX(-50%) translateY(-6px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+
+  /* ---- v3.6.2: 크롬 겹침 방지 (하단 독 ↔ 범례·팁·확정 바·토스트) ---- */
+  #map-status-float { bottom: calc(var(--dock-h, 56px) + 26px); }
+  #build-confirm-bar { bottom: calc(var(--dock-h, 56px) + 24px); }
+  #toast { bottom: calc(var(--dock-h, 56px) + 28px); }
+  .has-confirm #toast { bottom: calc(var(--dock-h, 56px) + 150px); }
+
+  /* 수요 힌트 도형 1줄 범례 (v3.6.2) */
+  .hint-key-line { font-size: 10.5px; color: var(--text-sub); font-weight: 700; letter-spacing: -0.01em; line-height: 1.45; }
+  .hint-key-line b { color: var(--text-main); font-weight: 800; }
+
+  /* ---- v3.6.2: 연령별 요금 비율 · 국회 건의 카드 ---- */
+  .fg-card { display: flex; flex-direction: column; gap: 4px; }
+  .fg-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 3px 0; }
+  .fg-row .lbl { font-size: 12px; color: var(--text-sub); font-weight: 700; line-height: 1.3; }
+  .fg-sub { display: block; font-size: 10.5px; color: var(--text-dim); font-weight: 600; }
+  .fg-law { display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 6px; background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; font-size: 10px; font-weight: 800; white-space: nowrap; }
+  .fg-note { margin-top: 7px; padding: 8px 10px; border-radius: 10px; background: var(--paper-2); border: 1px solid #e8edf5; font-size: 11px; color: var(--text-sub); line-height: 1.6; }
+  .fg-note strong { color: var(--text-main); }
+  .fg-assembly { margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 6px; }
+  .fg-assembly-btn { width: 100%; height: 40px; font-size: 13px; font-weight: 800; border-radius: 12px; background: linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 100%); border-color: #1e3a8a; color: #fff; box-shadow: 0 4px 12px rgba(30, 58, 138, 0.28); }
+  .fg-assembly-btn:hover { background: #172554; }
+  .fg-assembly-btn:disabled { opacity: 0.6; box-shadow: none; cursor: default; background: #64748b; border-color: #475569; }
+  .modal.asm-modal { max-width: 560px; }
+  .asm-options { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+  .asm-opt { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 12px 13px; border-radius: 14px; border: 1px solid var(--border-strong); background: #fff; cursor: pointer; font-family: inherit; }
+  .asm-opt:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .asm-opt-t { font-size: 13.5px; font-weight: 800; color: var(--text-main); }
+  .asm-opt-d { font-size: 11.5px; color: var(--text-sub); line-height: 1.55; }
+  .asm-prob { margin-top: 4px; padding: 8px 10px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 11.5px; color: var(--text-sub); line-height: 1.55; }
+  .asm-result { text-align: center; padding: 6px 2px; }
+
+  /* ---- v3.6.2: 튜토리얼 3단계 (연결 순서 · 방식 차이 · 거버넌스) ---- */
+  .tut-block { margin-top: 9px; padding: 10px 11px; border-radius: 12px; background: var(--paper-2); border: 1px solid #e8edf5; }
+  .tut-block-t { font-size: 12px; font-weight: 800; color: var(--text-main); margin-bottom: 6px; letter-spacing: -0.01em; }
+  .tut-flow { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .tut-flow li { display: flex; gap: 7px; align-items: flex-start; font-size: 12px; line-height: 1.55; color: #334155; }
+  .tut-num { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; margin-top: 1px; }
+  .tut-modes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .tut-modes li { font-size: 11.5px; line-height: 1.55; color: #334155; padding-left: 10px; position: relative; }
+  .tut-modes li::before { content: "·"; position: absolute; left: 1px; top: -1px; font-weight: 900; color: var(--accent); }
+  .tut-gov { margin-top: 9px; padding: 9px 11px; border-radius: 11px; background: #fffbeb; border: 1px solid #fde68a; font-size: 11.5px; line-height: 1.6; color: #78350f; }
+  .tut-gov strong { color: #451a03; }
+  .tut-gov b { color: #451a03; }
+  @media (pointer: coarse), (max-width: 1024px) {
+    .tut-flow li { font-size: 13px; }
+    .tut-modes li { font-size: 12.5px; }
+    .tut-gov { font-size: 12px; }
+  }
+  @media (max-width: 600px) {
+    #build-mode-pill { border-radius: 14px; width: calc(100% - 20px); padding: 7px 8px 7px 12px; }
+    #build-mode-text { white-space: normal; }
+    #build-dock .dock-btn { height: 42px; }
+    #build-dock .dock-sub .dock-btn { height: 42px; }
+    #build-dock #btn-dock-build { height: 50px; padding: 0 20px; font-size: 15px; }
+    #build-dock #btn-dock-select { min-width: 72px; padding: 0 10px; }
+  }
+
 </style>
 </head>
 <body>
@@ -911,22 +1066,9 @@
       <canvas id="map-canvas"></canvas>
 
       <!-- Map tool strip (v3.4.1: 기본 도구 + 접을 수 있는 보기/토글 도구) -->
+      <!-- v3.6.2: 상단 보기·표시 도구(컴팩트) — 건설·편집 도구는 하단 중앙 도구 독(#build-dock)으로 이동 -->
       <div id="map-tools-float">
         <div class="mt-row mt-primary">
-          <button class="btn sm active" data-tool="select" title="선택 / 지도 이동">선택·이동</button>
-          <button class="btn sm" data-tool="build" title="클릭·드래그 연속 노선 건설">노선 건설</button>
-          <button class="btn sm" data-tool="insert" title="선로 중간 클릭하여 역 삽입">중간 역 삽입</button>
-          <button class="btn sm" data-tool="branch" title="기존 역에서 지선 분기">지선 분기</button>
-          <button class="btn sm" data-tool="delete" title="역 삭제">역 삭제</button>
-          <button class="btn sm" data-tool="depot" title="외곽에 분산 차량기지 배치 (가장 가까운 역과 입출고 연결선)">차량기지</button>
-          <span class="tool-sep"></span>
-          <button id="btn-toggle-move-lock" class="btn sm tg active" title="역 드래그 이동 잠금 (기본 ON): 실수로 역이 움직이지 않게 막습니다. 끄면 역을 끌어서 옮길 수 있습니다.">역 이동 잠금 ON</button>
-          <button type="button" class="btn sm" id="btn-lift-pen" title="현재 역에서 연결을 끊고 다른 역에서 새로 시작 (Esc)">펜 떼기</button>
-          <span class="tool-sep"></span>
-          <button id="btn-toggle-feas" class="btn sm tg active" title="예타(예비타당성조사) 심사 ON/OFF (기본 ON): 새 노선은 계획(비용 미차감 · 점선)으로 설계 → 노선 카드 [📋 예타 신청] → 통과·면제 시 일괄 착공 → 완공(개통) 순서로 진행합니다. 통과·면제한 노선의 소규모 연장은 바로 착공">예타 심사 ON</button>
-          <button id="btn-tools-more" class="btn sm" title="지도 도구 더보기 펼치기/접기 — 접으면 지도가 넓어집니다">도구 접기 ▴</button>
-        </div>
-        <div class="mt-row mt-extra" id="map-tools-extra">
           <button id="btn-toggle-cont" class="btn sm tg" title="연속 건설 ON: 지도를 탭할 때마다 미리보기·[건설 확정] 없이 즉시 건설 (기본 OFF)">연속 건설 OFF</button>
           <button id="btn-fit" class="btn sm" title="전체 영역 화면 맞춤">전체 보기</button>
           <select id="heatmap-select" class="ctrl-select" title="지표 히트맵">
@@ -940,7 +1082,9 @@
             <option value="senior">동 지표: 고령인구비율</option>
             <option value="bus">동 지표: 버스정류장수</option>
           </select>
-          <span class="tool-sep"></span>
+          <button id="btn-tools-more" class="btn sm" title="보기 도구 더보기 펼치기/접기">보기 도구 접기 ▴</button>
+        </div>
+        <div class="mt-row mt-extra" id="map-tools-extra">
           <button id="btn-toggle-osm" class="btn sm tg active" title="실제 지도 배경(OpenStreetMap 타일) 켜기/끄기 — 오프라인이면 자동 벡터 폴백">OSM 지도 ON</button>
           <button id="btn-toggle-gu" class="btn sm tg active" title="OSM 지도 위 구 이름 캡슐 라벨 + 아주 연한 점선 구 경계 (OFF면 완전히 숨김)">구 이름 ON</button>
           <button id="btn-toggle-hint" class="btn sm tg active" title="백지 지도에서 각 지역 수요 성격(○주거·△업무·◇대학·＋복지·★관광) 힌트 도형 미리 보기">수요 힌트 ON</button>
@@ -949,6 +1093,12 @@
           <span class="tool-sep"></span>
           <button id="btn-blank-reset" class="btn sm" title="현재 도시의 노선·역 초기화 후 시작 예산으로 리셋 (두 번 눌러 확인)">빈 지도</button>
         </div>
+      </div>
+
+      <!-- v3.6.2: 건설/편집 모드 필 (상단 중앙 · [완료]로 선택·이동 복귀) -->
+      <div id="build-mode-pill" role="status" aria-live="polite">
+        <span id="build-mode-text">🚧 노선 건설 모드</span>
+        <button type="button" id="btn-build-mode-done" title="건설 모드를 끝내고 선택·이동으로 돌아갑니다 (Esc)">완료</button>
       </div>
 
       <!-- Active incident alerts -->
@@ -987,9 +1137,30 @@
             <span id="data-conn-badge" class="tag green">구 28 · 동 50 · 참고역 24</span>
             <span class="data-note" id="data-source-note">서울: 구별(25구 실제) · 성남: 동별(50동 실제)</span>
           </div>
+          <div class="pill-row" id="hint-key-row" style="margin-top:3px;" title="수요 힌트 도형 범례 (수요 힌트 ON일 때 표시)">
+            <span class="hint-key-line"><b>★</b> 도심·상권 · <b>△</b> 업무 · <b>○</b> 주거 · <b>◇</b> 대학 · <b>＋</b> 고령/복지</span>
+          </div>
         </div>
         <div class="float-pill muted" id="hint-pill">
           <strong>팁:</strong> 노선 카드를 클릭한 뒤 지도를 탭하면 <strong>미리보기 → [건설 확정]</strong>(같은 곳 다시 탭도 확정). 예타 심사 ON이면 역은 먼저 <strong>계획(점선 · 비용 미차감)</strong>으로 추가되고, 노선 카드 <strong>[📋 예타 신청]</strong>으로 노선 전체를 심사한 뒤 착공·완공합니다. 역을 클릭하면 <strong>급행 정차 ON/OFF</strong> 팝오버가 열립니다.
+        </div>
+      </div>
+
+      <!-- v3.6.2: 하단 중앙 도구 독 — 평소엔 [선택·이동] + 큰 [노선 건설]만, 건설/편집 도구를 고르면 보조 도구가 펼쳐짐 -->
+      <div id="build-dock" role="toolbar" aria-label="건설 도구">
+        <div class="dock-sub" id="dock-sub">
+          <button type="button" class="dock-btn" data-tool="insert" title="선로 중간을 탭해 역 삽입">＋ 중간 역 삽입</button>
+          <button type="button" class="dock-btn" data-tool="branch" title="기존 역에서 지선 분기">🌿 지선 분기</button>
+          <button type="button" class="dock-btn" data-tool="delete" title="역 삭제">🗑 역 삭제</button>
+          <button type="button" class="dock-btn" data-tool="depot" title="외곽에 분산 차량기지 배치">🏭 차량기지</button>
+          <span class="dock-sep"></span>
+          <button type="button" class="dock-btn tg active" id="btn-toggle-move-lock" title="역 드래그 이동 잠금 (기본 ON): 실수로 역이 움직이지 않게 막습니다. 끄면 역을 끌어서 옮길 수 있습니다.">역 이동 잠금 ON</button>
+          <button type="button" class="dock-btn" id="btn-lift-pen" title="현재 역에서 연결을 끊고 다른 역에서 새로 시작 (Esc)">펜 떼기</button>
+        </div>
+        <div class="dock-main">
+          <button type="button" class="dock-btn" data-tool="select" id="btn-dock-select" title="선택 / 지도 이동 (건설 모드 종료)">선택·이동</button>
+          <button type="button" class="dock-btn" data-tool="build" id="btn-dock-build" title="노선 건설 — 지도를 탭해 역을 차례로 연결합니다 (계획선 · 예타)">🚧 노선 건설</button>
+          <button type="button" id="btn-toggle-feas" title="예타(예비타당성조사) 심사 ON/OFF (기본 ON): 새 노선은 계획(비용 미차감 · 점선)으로 설계 → 노선 카드 [📋 예타 신청] → 통과·면제 시 일괄 착공 → 완공(개통) 순서로 진행합니다. 통과·면제한 노선의 소규모 연장은 바로 착공">예타 심사 ON</button>
         </div>
       </div>
 
@@ -1184,7 +1355,7 @@
               <input id="param-fare" class="ctrl-input full-w" type="number" step="50" min="0" />
             </div>
             <div>
-              <label class="field-label">무임승차 차감률 (%)</label>
+              <label class="field-label" title="노약자 무임 승차 비중(%) — 평균 고령비율로 보정됨. 이 값이 노약자 무임 승차 비중이 되어 연령별 요금 비율 계산에 반영됩니다">노약자 무임 승차 비중 (%)</label>
               <input id="param-free" class="ctrl-input full-w" type="number" step="1" min="0" max="60" />
             </div>
             <div>
@@ -1209,6 +1380,42 @@
             <input id="chk-settlement-popup" type="checkbox" checked />
             하루/한 달 결산 카드 자동 표시
           </label>
+        </div>
+
+        <!-- v3.6.2: 연령별 요금 비율(어린이·청소년·노약자) + 국회 건의(노인복지법 제26조 개정) -->
+        <div class="sec" id="fare-group-sec">
+          <div class="sec-title"><span class="st-left">연령별 요금 비율 · 무임 개편</span><span class="tag amber">시나리오 가정값</span></div>
+          <div class="card fg-card">
+            <div class="fg-row">
+              <span class="lbl">어린이 요금 비율 <span class="fg-sub">승차 비중 5% 가정 (6~12세)</span></span>
+              <span class="num-field">
+                <input id="param-child-fare" class="num-input" type="number" inputmode="numeric" min="0" max="100" step="5" value="50" title="성인 운임 대비 어린이 요금 비율(%) — 기본 50%" />
+                <span class="unit">%</span>
+                <button type="button" class="btn xs primary" id="btn-apply-child-fare">적용</button>
+              </span>
+            </div>
+            <div class="fg-row">
+              <span class="lbl">청소년 요금 비율 <span class="fg-sub">승차 비중 10% 가정 (13~18세)</span></span>
+              <span class="num-field">
+                <input id="param-youth-fare" class="num-input" type="number" inputmode="numeric" min="0" max="100" step="5" value="80" title="성인 운임 대비 청소년 요금 비율(%) — 기본 80%" />
+                <span class="unit">%</span>
+                <button type="button" class="btn xs primary" id="btn-apply-youth-fare">적용</button>
+              </span>
+            </div>
+            <div class="fg-row">
+              <span class="lbl">노약자(경로) 요금 비율 <span class="fg-law">노인복지법 제26조</span></span>
+              <span class="num-field">
+                <input id="param-senior-fare" class="num-input" type="number" inputmode="numeric" min="0" max="100" step="5" value="0" title="노약자(65세+) 요금 비율(%) — 0% = 현행 무임(노인복지법 제26조). 올리면 운임 수익↑ · 민원↑ · 만족도↓" />
+                <span class="unit">%</span>
+                <button type="button" class="btn xs primary" id="btn-apply-senior-fare">적용</button>
+              </span>
+            </div>
+            <div class="fg-note" id="fare-group-note"></div>
+            <div class="fg-assembly">
+              <button type="button" id="btn-open-assembly" class="btn sm fg-assembly-btn">🏛 국회 건의 (무임승차 개편안)</button>
+              <div class="dim" id="assembly-note"></div>
+            </div>
+          </div>
         </div>
 
         <div class="sec" id="fare-elasticity-sec">
@@ -1406,6 +1613,18 @@
   </div>
 </div>
 
+<!-- v3.6.2: 국회 건의 — 노인복지법 제26조 개정 (무임승차 개편안) -->
+<div id="modal-assembly" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="assembly-title">
+  <div class="modal asm-modal" tabindex="-1">
+    <div class="modal-head">
+      <h3 id="assembly-title">🏛 국회 건의 — 노인복지법 제26조 개정</h3>
+      <button type="button" class="btn sm" id="btn-assembly-close">닫기</button>
+    </div>
+    <div class="modal-body" id="assembly-body"></div>
+    <div class="modal-foot" id="assembly-foot"></div>
+  </div>
+</div>
+
 <!-- v3.6.1: 첫 실행 3단계 튜토리얼 모달 -->
 <div id="modal-tutorial" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tut-title">
   <div class="modal tut-modal" tabindex="-1">
@@ -1453,28 +1672,32 @@
       </section>
 
       <section class="tut-step" data-tut-step="3">
-        <ul class="tut-list">
-          <li>
-            <strong class="tut-li-t">지도 이동 · 확대</strong>
-            드래그로 이동, 핀치(태블릿) 또는 마우스 휠로 확대·축소합니다. <span class="tut-key">전체 보기</span>로 화면을 다시 맞춥니다.
-          </li>
-          <li>
-            <strong class="tut-li-t">노선 만들고 역 연결하기</strong>
-            오른쪽 <span class="tut-key">노선·설계</span> 탭에서 <span class="tut-key">+ 노선 추가하고 건설 시작</span>을 누른 뒤, 지도에 역을 차례로 탭해 계획선(점선)을 잇습니다. 다른 곳에서 새로 시작할 땐 <span class="tut-key">펜 떼기</span> 버튼(또는 기준 역을 다시 탭하거나 <span class="tut-key">Esc</span>).
-          </li>
-          <li>
-            <strong class="tut-li-t">예타 → 착공 → 운행</strong>
-            노선 카드의 <span class="tut-key">📋 예타 신청</span> → 심사(10~15일, <span class="tut-key">⚡ 즉시 결과 보기</span>로 건너뛰기 가능)가 끝나 통과·보조금을 확인하면 전 구간이 일괄 착공됩니다. 상단 배속을 <span class="tut-key">1×</span> 또는 <span class="tut-key">3×</span>로 켜야 공사와 열차가 실제로 움직입니다. <span class="tut-key">❚❚</span>(일시정지)면 시간이 멈춰서 아무 일도 일어나지 않습니다.
-          </li>
-          <li>
-            <strong class="tut-li-t">개통 후 관리</strong>
-            <span class="tut-key">운행·재무</span> 탭(예산·기본 운임·탄력성·보조금 보전율), <span class="tut-key">차량기지</span> 탭(열차 발주·시간대별 편성·차량기지 배치), 노선 카드에서 재원 방식 <span class="tut-key">공영(서울교통공사형)</span> ↔ <span class="tut-key">민자(BTO형)</span>과 노선 운임(<span class="tut-key">일반·도시 기본</span>·<span class="tut-key">GTX</span>·<span class="tut-key">공항철도 직통</span>·<span class="tut-key">신분당선 +…</span>·<span class="tut-key">직접 입력</span>)을 바꿀 수 있습니다. 재해·경영 이벤트는 카드가 뜨면 골라서 대응합니다.
-          </li>
-          <li>
-            <strong class="tut-li-t">초기화</strong>
-            지도 도구의 <span class="tut-key">빈 지도</span> 버튼을 4.5초 안에 2번 연속 탭하면 현재 도시의 노선·역이 시작 예산으로 리셋됩니다.
-          </li>
-        </ul>
+        <p class="tut-lead">노선은 <strong>계획 → 예타 → 착공 → 운행</strong> 순서로 만들고, 건설 도구는 지도 <strong>하단 중앙 도구 바</strong>에 있습니다.</p>
+        <div class="tut-block">
+          <div class="tut-block-t">연결 순서</div>
+          <ol class="tut-flow">
+            <li><span class="tut-num">1</span><div><strong>[노선·설계] 탭 → <span class="tut-key">+ 노선 추가하고 건설 시작</span></strong> — 하단 도구 바의 큰 <span class="tut-key">🚧 노선 건설</span> 버튼이 켜지고 지도에 파란 테두리(건설 모드)가 표시됩니다.</div></li>
+            <li><span class="tut-num">2</span><div><strong>역을 차례로 탭해 계획선(점선) 잇기</strong> — 이미 있는 역을 누르면 연결, 빈 곳을 누르면 새 역이 계획됩니다.</div></li>
+            <li><span class="tut-num">3</span><div><strong>다른 곳에서 새로 시작할 땐 <span class="tut-key">펜 떼기</span></strong>(하단 보조 도구) 또는 기준 역을 다시 탭하거나 <span class="tut-key">Esc</span>.</div></li>
+            <li><span class="tut-num">4</span><div><strong>노선 카드 <span class="tut-key">📋 예타 신청</span></strong> — 기재부·KDI 심사 10~15일 (<span class="tut-key">⚡ 즉시 결과 보기</span>로 건너뛰기) → 통과·보조금 확인 후 <strong>일괄 착공</strong>.</div></li>
+            <li><span class="tut-num">5</span><div><strong>상단 배속(1× / 3×) 켜기</strong> — <span class="tut-key">❚❚</span>(일시정지)면 시간이 멈춰 공사·열차가 움직이지 않습니다.</div></li>
+          </ol>
+        </div>
+        <div class="tut-block">
+          <div class="tut-block-t">방식 차이 (노선 카드 · 도구 바에서 선택)</div>
+          <ul class="tut-modes">
+            <li><strong>일반(완행) / 급행 / 특급</strong> — 등급별 편성 수를 따로 조절합니다.</li>
+            <li><strong>순환선</strong> — 첫 역을 다시 탭해 닫으면 양방향으로 운행합니다.</li>
+            <li><strong>공영(서울교통공사형) vs 민자(BTO)</strong> — 민자는 초기 부담 50%↓ 대신 월 운임 수익 30%를 민간 투자자가 가져갑니다.</li>
+            <li><strong>일반 / GTX / 공항철도 / 신분당선</strong> — 노선마다 별도 운임을 적용합니다.</li>
+            <li><strong>연속 건설 ON/OFF</strong> — ON이면 미리보기 없이 탭할 때마다 바로 계획에 추가됩니다.</li>
+            <li><strong>하단 보조 도구</strong> — <span class="tut-key">중간 역 삽입</span>·<span class="tut-key">지선 분기</span>·<span class="tut-key">역 삭제</span>·<span class="tut-key">차량기지</span>·<span class="tut-key">역 이동 잠금</span>·<span class="tut-key">펜 떼기</span> (건설 모드일 때만 펼쳐지고 <span class="tut-key">완료</span>·Esc로 닫힙니다).</li>
+          </ul>
+        </div>
+        <div class="tut-gov">
+          <strong>누가 결정하나</strong> — 기본 계획·건설: <b>서울시(도기본)·국토부(대광위)</b> / 예타: <b>기재부·KDI</b> / 운영(편성·배차·기지): <b>운영기관(서울교통공사 등)</b> / 무임승차 개편: <b>국회(노인복지법 제26조 개정)</b>
+        </div>
+        <p class="tut-note">지도 이동은 드래그·핀치/휠, <span class="tut-key">전체 보기</span>로 화면 맞춤. <span class="tut-key">빈 지도</span>를 4.5초 안에 두 번 누르면 초기화됩니다. 다시 볼 때는 상단 <span class="tut-key">? 도움말</span>.</p>
       </section>
     </div>
     <div class="modal-foot tut-foot">
@@ -2689,6 +2912,12 @@ function evaluateDailySatisfaction(city) {
   if (stopAllInc > 0) { delta -= Math.min(4, stopAllInc * 2); newComplaints += stopAllInc * 12; }
   if (cutInc > 0) { delta -= Math.min(2, cutInc * 0.8); newComplaints += cutInc * 5; }
   if (getOverhaulActiveCount(city) > 0) delta -= 0.15;
+  // v3.6.2: 노약자 요금 비율(>0) — 무임 혜택 축소 반발이 매일 누적 (시나리오 가정값)
+  const seniorPctDaily = clamp(Number((city.params || {}).seniorFarePct ?? 0), 0, 100);
+  if (seniorPctDaily > 0) {
+    delta -= Math.min(3, (seniorPctDaily / 100) * 1.5);
+    newComplaints += Math.round((seniorPctDaily / 100) * 12);
+  }
   // v3.4: 환승통로 혼잡 100%↑ 역 — 주의 · 만족도 소폭 감점
   const xferOver = city.stations.filter(s => s.isTransfer && (s.xferCong || 0) >= 1).length;
   if (xferOver > 0) { delta -= Math.min(2.5, xferOver * 0.35); newComplaints += xferOver * 3; }
@@ -2918,6 +3147,11 @@ function makeCity(cfg) {
     params: {
       fare: CURRENCY[cur].defaultFare,
       freeRidePct: cfg.operator === 'private' ? 0 : 18,
+      childFarePct: 50,       // v3.6.2: 어린이 요금 비율(%) — 성인 운임 대비
+      youthFarePct: 80,       // v3.6.2: 청소년 요금 비율(%) — 성인 운임 대비
+      seniorFarePct: 0,       // v3.6.2: 노약자(경로) 요금 비율(%) — 0 = 무임 (노인복지법 제26조)
+      childSharePct: 5,       // v3.6.2: 시나리오 가정값 — 일 승차 중 어린이 비중(%)
+      youthSharePct: 10,      // v3.6.2: 시나리오 가정값 — 일 승차 중 청소년 비중(%)
       subsidyMonthly: Math.round((cfg.operator === 'private' ? 0 : 70000000) * rate),          // v3.2: 3.2억→0.7억/월
       ancillaryPerHubMonthly: Math.round((cfg.operator === 'private' ? 110000000 : 18000000) * rate),   // v3.2: 4.2억→1.1억(민간) / 0.65억→0.18억(공영)
       fareElasticity: -0.30  // 시나리오 가정값 (직접 수정 가능)
@@ -5184,6 +5418,30 @@ function getPeakPowerInfo(city) {
   return { peakTrains, peakFormations: Math.round(peakFormations * 10) / 10, monthly, rows };
 }
 
+/* ===== v3.6.2: 어린이·청소년·노약자(경로) 요금 비율 모델 (시나리오 가정값) =====
+   · 승차 비중: 어린이 5% · 청소년 10% (가정) · 노약자 = 기존 무임차감률(고령비율 보정) = freeRidePct × (avgSenior/20)%
+   · 블렌딩 배율 = 성인 비중×100% + 어린이×어린이비율 + 청소년×청소년비율 + 노약자×노약자비율
+   · 무임·할인은 이 배율로 grossFare에 직접 반영되므로 기존 freeRideDeduction과 이중 차감하지 않음 */
+function getFareGroupModel(city) {
+  const p = (city && city.params) || {};
+  const avgSenior = city && city.districts && city.districts.length
+    ? city.districts.reduce((a, b) => a + (b.seniorRatio || 18), 0) / city.districts.length
+    : (city && city.subDistricts && city.subDistricts.length
+      ? city.subDistricts.reduce((a, b) => a + (b.seniorRatio || 18), 0) / city.subDistricts.length
+      : 18);
+  const freeRidePct = clamp(Number(p.freeRidePct) || 0, 0, 60);
+  const effectiveFreePct = freeRidePct * (avgSenior / 20);            // 고령비율 보정 무임 비율(%) = 노약자 승차 비중(%)
+  const seniorShare = clamp(effectiveFreePct / 100, 0, 0.6);
+  const childShare = clamp(Number(p.childSharePct ?? 5) / 100, 0, 0.4);
+  const youthShare = clamp(Number(p.youthSharePct ?? 10) / 100, 0, 0.4);
+  const adultShare = Math.max(0, 1 - seniorShare - childShare - youthShare);
+  const childFarePct = clamp(Number(p.childFarePct ?? 50), 0, 100);
+  const youthFarePct = clamp(Number(p.youthFarePct ?? 80), 0, 100);
+  const seniorFarePct = clamp(Number(p.seniorFarePct ?? 0), 0, 100);
+  const blendedMul = clamp(adultShare + childShare * childFarePct / 100 + youthShare * youthFarePct / 100 + seniorShare * seniorFarePct / 100, 0, 1.05);
+  return { avgSenior, freeRidePct, effectiveFreePct, seniorShare, childShare, youthShare, adultShare, childFarePct, youthFarePct, seniorFarePct, blendedMul };
+}
+
 function computeFinancials(city) {
   city = city || curCity();
   const rate = CURRENCY[city.currency].rateFromKRW;
@@ -5192,6 +5450,9 @@ function computeFinancials(city) {
   let anyOperating = false;
   // v3.4.1: 기후동행카드·정기권 운임 배수 (노선별 운임 수익에도 동일 적용)
   const fareEvMul = (city._eventFareMul && (city._eventFareUntilDay || 0) >= APP.simDay) ? city._eventFareMul : 1;
+  // v3.6.2: 어린이·청소년·노약자 요금 비율 블렌딩 배율 (grossFare에 직접 반영 · freeRidePct와 이중 차감 없음)
+  const fareGroup = getFareGroupModel(city);
+  const blendMul = fareGroup.blendedMul;
 
   for (const line of city.lines) {
     const vm = VEHICLE_MODES[line.mode];
@@ -5218,7 +5479,8 @@ function computeFinancials(city) {
     const effFare = getLineEffectiveFare(city, line);
     const farePreset = getLineFarePreset(line);
     const fareInfo = LINE_FARE_PRESET_INFO[farePreset] || LINE_FARE_PRESET_INFO.default;
-    const fareRevenueRaw = (line.dailyRiders || 0) * 0.5 * effFare * 30 * fareEvMul;
+    const fareRevenueFullRaw = (line.dailyRiders || 0) * 0.5 * effFare * 30 * fareEvMul;   // 성인 정상운임 기준(감면 전)
+    const fareRevenueRaw = fareRevenueFullRaw * blendMul;                                  // v3.6.2: 연령별 요금 비율 반영
     const fareRevenueGross = Math.round(fareRevenueRaw);
     const btoNow = isBtoLine(line);   // v3.6: 민자(BTO형) — 월 운임 수익 30%를 민간 투자자에게 배분
     const investorShare = btoNow ? Math.round(fareRevenueGross * BTO_INVESTOR_SHARE_PCT / 100) : 0;
@@ -5237,6 +5499,7 @@ function computeFinancials(city) {
       fareInfo,
       funding: btoNow ? 'bto' : 'public',
       fareRevenue: fareRevenueGross,
+      fareRevenueFull: Math.round(fareRevenueFullRaw),
       investorShare,
       fareRevenueNet: fareRevenueGross - investorShare,
       compShare: line.compShare != null ? line.compShare : null,
@@ -5293,13 +5556,13 @@ function computeFinancials(city) {
   const netFare = Math.max(0, grossFare - fareLoss);
   const fareAfterInvestor = Math.max(0, netFare - investorShareTotal);
 
-  const avgSenior = city.districts.length
-    ? city.districts.reduce((a,b) => a + b.seniorRatio, 0) / city.districts.length
-    : (city.subDistricts && city.subDistricts.length
-      ? city.subDistricts.reduce((a,b) => a + (b.seniorRatio || 18), 0) / city.subDistricts.length
-      : 18);
-  const effectiveFreePct = (city.params.freeRidePct || 0) * (avgSenior / 20);
-  const freeRideDeduction = Math.round(fareAfterInvestor * (effectiveFreePct / 100));
+  // v3.6.2: 무임·어린이·청소년 감면은 이미 grossFare(블렌딩) 안에 반영 → 여기서 또 차감하지 않음(이중 차감 방지)
+  const avgSenior = fareGroup.avgSenior;
+  const effectiveFreePct = fareGroup.effectiveFreePct;
+  const grossFareFull = lineRows.reduce((a, r) => a + (r.fareRevenueFull || 0), 0);   // 성인 정상운임 기준(감면 전)
+  const freeRideDeduction = hasService ? Math.round(grossFareFull * fareGroup.seniorShare * (1 - fareGroup.seniorFarePct / 100)) : 0;   // 노약자 무임 감면(이미 grossFare에서 제외 · 보전율 계산용)
+  const childDiscount = hasService ? Math.round(grossFareFull * fareGroup.childShare * (1 - fareGroup.childFarePct / 100)) : 0;
+  const youthDiscount = hasService ? Math.round(grossFareFull * fareGroup.youthShare * (1 - fareGroup.youthFarePct / 100)) : 0;
 
   const hubFactor = hasService ? Math.max(1, (city.hubCount || 0) + city.lines.length * 0.4) : 0;
   const ancillaryRevenue = Math.round(hubFactor * (city.params.ancillaryPerHubMonthly || 0));
@@ -5309,7 +5572,8 @@ function computeFinancials(city) {
   const satPenaltyPct = getSatisfactionPenaltyPct(city);
   const subsidy = hasService ? Math.round((city.params.subsidyMonthly || 0) * (1 + vulnBoost) * (1 - satPenaltyPct / 100)) : 0;
 
-  const netProfit = (fareAfterInvestor - freeRideDeduction + ancillaryRevenue + namingRevenue + subsidy + interGovShare) - totalOpex;
+  // v3.6.2: freeRideDeduction(노약자 무임)·어린이/청소년 감면은 grossFare에 이미 반영 → 별도 차감 없음(이중 차감 방지)
+  const netProfit = (fareAfterInvestor + ancillaryRevenue + namingRevenue + subsidy + interGovShare) - totalOpex;
 
   // v3.6: 경쟁 사업자 분담률 요약 (도쿄·오사카 참고역 기반 · 시나리오 가정값)
   const compCity = isCompetitionCity(city);
@@ -5353,6 +5617,11 @@ function computeFinancials(city) {
     fareLoss,
     netFare,
     freeRideDeduction,
+    childDiscount,
+    youthDiscount,
+    grossFareFull,
+    blendedFareMul: fareGroup.blendedMul,
+    fareGroup,
     effectiveFreePct,
     ancillaryRevenue,
     subsidy,
@@ -8720,6 +8989,48 @@ function drawDevZones(city, labeler) {
   }
 }
 
+/* ===== v3.6.2: OSM 지도 ON + 구별 보기 지표 오버레이 (취약지수 · 고령비율 · 인구밀도) =====
+   · OSM 타일 위에 부드러운 반투명 다각형만 채움 (진한 보로노이 선 없음 → 실제 지도가 선명하게 유지)
+   · 지표: 끄기(none)면 아무것도 그리지 않아 OSM 지도가 완전히 깨끗함 */
+function cellHeatOverlayColor(mode, t) {
+  t = clamp01(t);
+  const a = (0.10 + t * 0.22).toFixed(3);   // 0.10 ~ 0.32 반투명
+  if (mode === 'density') return `rgba(59, 130, 246, ${a})`;
+  if (mode === 'senior') return `rgba(234, 88, 12, ${a})`;
+  if (mode === 'vuln') {
+    const r = Math.round(45 + t * 200);
+    const g = Math.round(200 - t * 80);
+    const b = Math.round(185 - t * 145);
+    return `rgba(${r}, ${g}, ${b}, ${a})`;
+  }
+  return `rgba(148, 163, 184, ${a})`;
+}
+function drawOsmHeatOverlay(city, cells) {
+  if (!cells || !cells.guCells || !cells.guCells.length) return;
+  const mode = APP.heatmapMode;
+  if (mode !== 'vuln' && mode !== 'senior' && mode !== 'density') return;   // 지표: 끄기 → 깨끗한 OSM 지도
+  const maxDen = Math.max(...city.districts.map(d => d.popDensity || 1), 10000);
+  ctx.save();
+  for (const cell of cells.guCells) {
+    const d = cell.district;
+    const poly = cell.polyLL;
+    if (!poly || poly.length < 3) continue;
+    let t;
+    if (mode === 'vuln') t = getDistrictVulnScore(d);
+    else if (mode === 'density') t = (d.popDensity || 0) / maxDen;
+    else t = ((d.seniorRatio || 15) - 12) / 18;
+    const pts = poly.map(p => llToScreen(p.lat, p.lon));
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.closePath();
+    ctx.fillStyle = cellHeatOverlayColor(mode, t);
+    ctx.fill();
+    if (APP.hoveredDistrict === d) { ctx.strokeStyle = 'rgba(37, 99, 235, 0.85)'; ctx.lineWidth = 1.6; ctx.stroke(); }
+  }
+  ctx.restore();
+}
+
 function renderMap() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   ctx.clearRect(0, 0, w, h);
@@ -8734,6 +9045,8 @@ function renderMap() {
 
   if (osmDrawn) {
     // Real OSM map active: keep map clean (no spiderweb Voronoi, no fake Han River)
+    // v3.6.2: OSM 지도 ON일 때도 구별 지표(취약지수·고령비율·인구밀도) 반투명 음영 표시 — 지표: 끄기면 아무것도 그리지 않음
+    if (!dongView) drawOsmHeatOverlay(city, cells);
     // v3: 구 이름 ON이면 아주 연한 점선 구 경계 + 얇은 반투명 구 이름 캡슐만 오버레이 (OFF면 완전히 숨김)
     if (APP.showGuOverlay) drawOsmGuBoundaries(city, cells);
     if (dongView) {
@@ -8796,7 +9109,7 @@ function stepSimulation(dtSec) {
   }
 
   let incChanged = false;
-  const dailyGrossFare = city.lines.reduce((a, l) => a + (l.dailyRiders || 0) * 0.5 * getLineEffectiveFare(city, l), 0);   // v3.4.1: 노선별 운임 반영
+  const dailyGrossFare = city.lines.reduce((a, l) => a + (l.dailyRiders || 0) * 0.5 * getLineEffectiveFare(city, l), 0) * getFareGroupModel(city).blendedMul;   // v3.4.1: 노선별 운임 반영 · v3.6.2: 연령별 요금 비율 반영
   for (const inc of city.incidents) {
     inc.remainingMin -= simDeltaMin;
     const impactFactor = inc.stopAll ? 0.65 : (1 - inc.speedFactor) * 0.45;
@@ -9128,14 +9441,59 @@ function setTool(tool) {
     const pt = APP.pendingBuild.type;
     if ((pt === 'depot' && tool !== 'depot') || (pt !== 'depot' && tool !== 'build')) APP.pendingBuild = null;
   }
-  document.querySelectorAll('#map-tools-float button[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
   canvas.classList.remove('tool-build', 'tool-insert', 'tool-delete', 'tool-depot');
   if (tool === 'build' || tool === 'branch') canvas.classList.add('tool-build');
   else if (tool === 'insert') canvas.classList.add('tool-insert');
   else if (tool === 'delete') canvas.classList.add('tool-delete');
   else if (tool === 'depot') canvas.classList.add('tool-depot');
+  syncBuildModeUI();   // v3.6.2: 건설/편집 모드 시각 전환 + 하단 보조 도구 독 + 모드 필
   updateBuildConfirmBar();
   renderStationPopover();
+}
+
+/* ===== v3.6.2: 건설/편집 모드 시각 전환 + 하단 도구 독(프로그레시브 공개) + 지도 크롬 레이아웃 동기화 ===== */
+const BUILD_MODE_TEXT = {
+  build: '🚧 노선 건설 모드 · 역을 차례로 탭해 계획선을 이으세요',
+  branch: '🌿 지선 분기 모드 · 분기할 기존 역을 먼저 탭하세요',
+  insert: '➕ 중간 역 삽입 모드 · 선로를 탭해 중간에 역 추가',
+  delete: '🗑 역 삭제 모드 · 삭제할 역을 탭하세요',
+  depot: '🏭 차량기지 모드 · 외곽 위치를 탭해 차량기지를 배치'
+};
+function isBuildEditTool(tool) { return tool === 'build' || tool === 'branch' || tool === 'insert' || tool === 'delete' || tool === 'depot'; }
+function syncMapChromeLayout() {
+  // 하단 도구 독 높이(--dock-h) · 상단 도구 끝(--tools-b)을 CSS 변수로 반영 → 범례·팁·모드 필·확정 바·토스트가 겹치지 않게
+  try {
+    const dock = document.getElementById('build-dock');
+    const tools = document.getElementById('map-tools-float');
+    const root = document.documentElement.style;
+    if (dock) root.setProperty('--dock-h', Math.max(0, Math.ceil(dock.getBoundingClientRect().height)) + 'px');
+    if (tools) {
+      const wrap = document.getElementById('map-wrap');
+      const wr = wrap ? wrap.getBoundingClientRect() : { top: 0 };
+      root.setProperty('--tools-b', Math.max(24, Math.ceil(tools.getBoundingClientRect().bottom - wr.top)) + 'px');
+    }
+  } catch (e) { /* 레이아웃 측정 실패 시 CSS 기본값 사용 */ }
+}
+function syncBuildModeUI() {
+  const tool = APP.tool || 'select';
+  const on = isBuildEditTool(tool);
+  const wrap = document.getElementById('map-wrap');
+  if (wrap) {
+    wrap.classList.toggle('mode-building', on);
+    wrap.classList.remove('mode-build', 'mode-insert', 'mode-branch', 'mode-delete', 'mode-depot');
+    if (on) wrap.classList.add('mode-' + tool);
+  }
+  const dock = document.getElementById('build-dock');
+  if (dock) dock.classList.toggle('sub-open', on);   // 건설/편집 도구 중엔 보조 도구 독 유지 → 서로 자유롭게 전환
+  document.querySelectorAll('#build-dock button[data-tool], #map-tools-float button[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+  const pill = document.getElementById('build-mode-pill');
+  if (pill) {
+    pill.classList.toggle('show', on);
+    if (on) pill.dataset.mode = tool; else delete pill.dataset.mode;
+    const txt = document.getElementById('build-mode-text');
+    if (txt && on) txt.textContent = BUILD_MODE_TEXT[tool] || '건설 모드';
+  }
+  syncMapChromeLayout();
 }
 
 function switchCity(cityId) {
@@ -9245,7 +9603,8 @@ function refreshUI() {
   if (compBtn) {
     const compCityNow = isCompetitionCity(city);
     const compOnNow = compCityNow && APP.competitionMode !== false;
-    compBtn.textContent = !compCityNow ? '경쟁 모드 (데이터 없음)' : `경쟁 모드 ${APP.competitionMode !== false ? 'ON' : 'OFF'}`;
+    compBtn.textContent = `경쟁 모드 ${APP.competitionMode !== false ? 'ON' : 'OFF'}`;
+    compBtn.style.display = compCityNow ? '' : 'none';   // v3.6.2: 경쟁사 데이터 없는 도시(서울·성남 등)에서는 숨김 — 도쿄·오사카에서만 표시
     compBtn.classList.toggle('active', compOnNow);
     compBtn.title = !compCityNow
       ? '이 도시는 경쟁사 참고 데이터가 없습니다 — 경쟁 사업자 분담률 모드는 도쿄·오사카에서만 적용됩니다 (영향 없음)'
@@ -9311,8 +9670,12 @@ function refreshUI() {
   const toolsMoreEl = document.getElementById('btn-tools-more');
   if (toolsExtraEl && toolsMoreEl) {
     toolsExtraEl.classList.toggle('collapsed', !!APP.toolsCollapsed);
-    toolsMoreEl.textContent = APP.toolsCollapsed ? '도구 더보기 ▾' : '도구 접기 ▴';
+    toolsMoreEl.textContent = APP.toolsCollapsed ? '보기 도구 더보기 ▾' : '보기 도구 접기 ▴';
   }
+  // v3.6.2: 수요 힌트 도형 1줄 범례 (수요 힌트 ON일 때만)
+  const hintKeyRow = document.getElementById('hint-key-row');
+  if (hintKeyRow) hintKeyRow.style.display = APP.showDemandHints ? '' : 'none';
+  syncBuildModeUI();   // v3.6.2: 건설/편집 모드 시각 전환 · 하단 도구 독 · 크롬 레이아웃 동기화
   updateClockAndKPI();
   refreshDesignTab();
   refreshDepotTab();
@@ -10601,6 +10964,43 @@ function applyElastInput() {
   toast(`가격 탄력성 계수 ${v.toFixed(2)} 적용`);
 }
 
+function applyFareGroupInput(kind) {
+  // v3.6.2: 어린이·청소년·노약자(경로) 요금 비율 적용 + 즉시 여론 반응 (시나리오 가정값)
+  const city = curCity();
+  const cfgMap = {
+    child: { id: 'param-child-fare', key: 'childFarePct', def: 50, label: '어린이 요금 비율' },
+    youth: { id: 'param-youth-fare', key: 'youthFarePct', def: 80, label: '청소년 요금 비율' },
+    senior: { id: 'param-senior-fare', key: 'seniorFarePct', def: 0, label: '노약자(경로) 요금 비율' }
+  };
+  const cfg = cfgMap[kind];
+  if (!cfg) return;
+  const el = document.getElementById(cfg.id);
+  if (!el) return;
+  const oldVal = clamp(Number(city.params[cfg.key] ?? cfg.def), 0, 100);
+  const rawTxt = String(el.value).trim();
+  const raw = Number(rawTxt.replace(/,/g, ''));
+  if (rawTxt === '' || !isFinite(raw)) { el.value = String(oldVal); toast('0~100 사이 숫자로 입력해 주세요.'); return; }
+  const v = clamp(Math.round(raw), 0, 100);
+  el.value = String(v);
+  if (v === oldVal) return;
+  city.params[cfg.key] = v;
+  // 즉시 반응: 인상 1%p당 민원 +0.6건(노약자)·+0.3건(어린이·청소년) · 만족도 −0.25%p(노약자)·−0.125%p(어린이·청소년)
+  const d = v - oldVal;
+  const weight = kind === 'senior' ? 1 : 0.5;
+  const comp = d * 0.6 * weight;
+  const sat = d * 0.25 * weight;
+  if (d > 0) {
+    city.complaints = Math.max(0, Math.round((city.complaints || 0) + comp));
+    city.satisfaction = clamp((city.satisfaction ?? SAT_START) - sat, 0, 100);
+  } else {
+    city.complaints = Math.max(0, Math.round((city.complaints || 0) + comp));
+    city.satisfaction = clamp((city.satisfaction ?? SAT_START) + Math.min(1.5, -sat), 0, 100);
+  }
+  recomputeNetworkMetrics(); refreshUI();
+  const reactTxt = d !== 0 ? ` · 민원 ${comp >= 0 ? '+' : ''}${Math.round(comp)}건 · 만족도 ${sat >= 0 ? '−' : '+'}${Math.abs(sat).toFixed(1)}%p` : '';
+  toast(`${cfg.label} ${v}% 적용${kind === 'senior' ? (v === 0 ? ' — 현행 무임 유지 (노인복지법 제26조)' : ' — 무임 혜택 축소') : ''}${reactTxt}`);
+}
+
 function applySubsidyCoverInput() {
   const city = curCity();
   const el = document.getElementById('subsidy-cover-input');
@@ -10659,6 +11059,98 @@ function renderElasticityInfo(city) {
   <span class="dim">트레이드오프: 운임 인상 시 승객 이탈, 인하 시 수요 증가 · 현재 수요 ${formatNum(cur)}명/일 · 탄력성 ${el.toFixed(2)}는 시나리오 가정값(직접 수정 가능)</span>${lineFareHtml}`;
 }
 
+/* ===== v3.6.2: 국회 건의 — 노인복지법 제26조 개정 (무임승차 개편안) =====
+   · 무임승차 제도(노인복지법 제26조)는 국회의 법률 개정 사항 — 시장·지자체장의 단독 결정이 아님
+   · 결과는 확률적(시나리오 가정값): 통과 25% · 일부 수정안 통과(보완) 40% · 부결·보류 35%
+   · 회기 쿨다운 30일 — 같은 회기 중 반복 건의 불가 */
+const ASSEMBLY_COOLDOWN_DAYS = 30;
+const ASSEMBLY_OPTIONS = [
+  { id: 'age70', icon: '👴', label: '연령 기준 상향 (65세 → 70세)', desc: '무임 대상 연령을 70세로 올림 — 65~69세(노약자 승차의 약 25%)는 유료. 통과 시 무임 비중 ×0.75 · 보완 통과 시 ×0.85', passMul: 0.75, modMul: 0.85 },
+  { id: 'peak_paid', icon: '⏰', label: '출퇴근 피크시간 유료 전환', desc: '출근(7~9시)·퇴근(17~19시) 피크 시간대 노약자 승차(약 20%)는 유료 전환 — 노약자 요금 비율 +20%p(통과) / +10%p(보완)', passSeniorAdd: 20, modSeniorAdd: 10 },
+  { id: 'monthly_cap', icon: '🎫', label: '월 무임 횟수 상한제 (월 40회)', desc: '월 40회를 넘는 무임 승차(초과분 약 30%)는 유료 — 통과 시 무임 비중 ×0.70 · 보완 통과 시 ×0.85', passMul: 0.70, modMul: 0.85 }
+];
+function ensureAssemblyState(city) {
+  if (!city.assemblyBill || typeof city.assemblyBill !== 'object') city.assemblyBill = { cooldownUntilDay: 0, attempts: 0, lastResult: null };
+  if (typeof city.assemblyBill.cooldownUntilDay !== 'number') city.assemblyBill.cooldownUntilDay = 0;
+  if (typeof city.assemblyBill.attempts !== 'number') city.assemblyBill.attempts = 0;
+  if (city.assemblyBill.lastResult === undefined) city.assemblyBill.lastResult = null;
+  return city.assemblyBill;
+}
+function assemblyCooldownLeft(city) {
+  const st = ensureAssemblyState(city);
+  return Math.max(0, Math.ceil((st.cooldownUntilDay || 0) - APP.simDay));
+}
+function renderAssemblyModal() {
+  const city = curCity();
+  const body = document.getElementById('assembly-body');
+  const foot = document.getElementById('assembly-foot');
+  if (!body || !foot) return;
+  body.innerHTML = `<p class="muted" style="margin-top:0;line-height:1.6">무임승차 제도는 <strong>국회가 법률(노인복지법 제26조)을 개정</strong>해야 바꿀 수 있습니다 — 서울시장·국토부·운영기관의 단독 결정이 아닙니다.<br/><span class="dim">기본 계획·건설: 서울시(도기본)·국토부(대광위) / 예타: 기재부·KDI / 운영(편성·배차·기지): 운영기관(서울교통공사 등) / 무임 개편: 국회</span></p>
+    <div class="asm-options">
+      ${ASSEMBLY_OPTIONS.map(o => `<button type="button" class="asm-opt" data-asm-opt="${o.id}">
+        <span class="asm-opt-t">${o.icon} ${escapeHtml(o.label)}</span>
+        <span class="asm-opt-d">${escapeHtml(o.desc)}</span>
+      </button>`).join('')}
+    </div>
+    <div class="asm-prob">결과는 확률적입니다 (시나리오 가정값): 통과 <strong>25%</strong> · 일부 수정안 통과(보완) <strong>40%</strong> · 부결·보류 <strong>35%</strong> · 회기 쿨다운 ${ASSEMBLY_COOLDOWN_DAYS}일</div>`;
+  foot.innerHTML = `<span class="dim" style="margin-right:auto;align-self:center;">현재 노약자 무임 비중 ${city.params.freeRidePct || 0}% · 노약자 요금 비율 ${city.params.seniorFarePct ?? 0}%</span><button type="button" class="btn sm" id="btn-assembly-cancel">닫기</button>`;
+  document.getElementById('modal-assembly').classList.add('show');
+}
+function renderAssemblyModalResult(opt, outcome, effectTxt) {
+  const body = document.getElementById('assembly-body');
+  const foot = document.getElementById('assembly-foot');
+  if (!body || !foot) return;
+  const cls = outcome.kind === 'pass' ? 'green' : outcome.kind === 'modified' ? 'amber' : 'red';
+  body.innerHTML = `<div class="asm-result">
+      <span class="tag ${cls}" style="font-size:14px;padding:5px 14px;">${escapeHtml(outcome.label)}</span>
+      <p style="margin:12px 0 4px;font-weight:800;">${opt.icon} ${escapeHtml(opt.label)}</p>
+      <p class="muted" style="margin:0 0 8px;line-height:1.6;">${escapeHtml(effectTxt)}</p>
+      <p class="dim" style="margin:0;line-height:1.55;">※ 국회 심의 결과는 시나리오 가정값(확률)이며, ${ASSEMBLY_COOLDOWN_DAYS}일(다음 회기) 후 다시 건의할 수 있습니다.</p>
+    </div>`;
+  foot.innerHTML = `<button type="button" class="btn primary sm" id="btn-assembly-done">확인</button>`;
+}
+function resolveAssemblyBill(optionId) {
+  const city = curCity();
+  const opt = ASSEMBLY_OPTIONS.find(o => o.id === optionId);
+  if (!opt) return;
+  const left = assemblyCooldownLeft(city);
+  if (left > 0) { toast(`국회 회기 진행 중 — 다음 건의까지 D−${left}일`); return; }
+  const st = ensureAssemblyState(city);
+  const roll = Math.random();
+  const outcome = roll < 0.25 ? { kind: 'pass', label: '통과' } : (roll < 0.65 ? { kind: 'modified', label: '일부 수정안 통과 (보완)' } : { kind: 'rejected', label: '부결 · 보류' });
+  const p = city.params;
+  const beforeFree = p.freeRidePct || 0;
+  const beforeSenior = clamp(Number(p.seniorFarePct ?? 0), 0, 100);
+  let effectTxt = '';
+  if (outcome.kind === 'pass' || outcome.kind === 'modified') {
+    const isPass = outcome.kind === 'pass';
+    if (opt.id === 'age70' || opt.id === 'monthly_cap') {
+      const mul = isPass ? opt.passMul : opt.modMul;
+      p.freeRidePct = Math.max(0, Math.round(beforeFree * mul));
+      effectTxt = `노약자 무임 비중(무임차감률) ${beforeFree}% → ${p.freeRidePct}% — 무임 부담이 줄어 운임 수익이 늘어납니다.`;
+    } else {
+      const add = isPass ? opt.passSeniorAdd : opt.modSeniorAdd;
+      p.seniorFarePct = clamp(beforeSenior + add, 0, 100);
+      effectTxt = `노약자 요금 비율 ${beforeSenior}% → ${p.seniorFarePct}% — 피크 시간대 노약자 승차가 유료로 전환되어 운임 수익이 늘어납니다.`;
+    }
+    const comp = isPass ? 28 : 14;
+    const sat = isPass ? 6 : 3;
+    city.complaints = Math.round((city.complaints || 0) + comp);
+    city.satisfaction = clamp((city.satisfaction ?? SAT_START) - sat, 0, 100);
+    effectTxt += ` 무임 혜택 축소 반발로 민원 +${comp}건 · 시민 만족도 −${sat}%p.`;
+  } else {
+    city.complaints = Math.round((city.complaints || 0) + 2);
+    effectTxt = '국회 상임위에서 부결·보류되었습니다 — 무임 제도·요금 변경 없음 (행정 의견서 기록 · 논의 여파로 민원 +2).';
+  }
+  st.attempts = (st.attempts || 0) + 1;
+  st.cooldownUntilDay = APP.simDay + ASSEMBLY_COOLDOWN_DAYS;
+  st.lastResult = { day: APP.simDay, optionId: opt.id, optionLabel: opt.label, kind: outcome.kind, label: outcome.label, effectTxt };
+  recomputeNetworkMetrics();
+  refreshUI();
+  renderAssemblyModalResult(opt, outcome, effectTxt);
+  toast(`🏛 국회 건의 결과: ${outcome.label} — ${opt.label}`);
+}
+
 function refreshFinanceTab() {
   const city = curCity();
   document.getElementById('operator-select').value = city.operator;
@@ -10670,6 +11162,10 @@ function refreshFinanceTab() {
   setNumVal('param-free', city.params.freeRidePct);
   setNumVal('param-subsidy', city.params.subsidyMonthly);
   setNumVal('param-ancillary', city.params.ancillaryPerHubMonthly);
+  // v3.6.2: 연령별 요금 비율 입력칸 동기화
+  setNumVal('param-child-fare', city.params.childFarePct ?? 50);
+  setNumVal('param-youth-fare', city.params.youthFarePct ?? 80);
+  setNumVal('param-senior-fare', city.params.seniorFarePct ?? 0);
   document.getElementById('chk-settlement-popup').checked = APP.settlementAutoPopup;
   // v3.5.2: 직접 입력칸 양방향 동기화 (지금 입력 중인 칸은 건드리지 않음)
   {
@@ -10721,6 +11217,26 @@ function refreshFinanceTab() {
     const covNote = document.getElementById('subsidy-cover-note');
     if (covNote) covNote.innerHTML = `현재 무임승차 차감 월 <strong>${formatMoney(freeDed)}</strong> · 보조금 반영 월 <strong>${formatMoney(fin.subsidy)}</strong>(설정 ${formatMoney(city.params.subsidyMonthly)} × 취약구·만족도 보정) → 보전율 <strong>${coverPctNow}%</strong> — 비율을 직접 입력해 적용하면 반영 보조금이 무임차감 × 비율이 되도록 월 보조금이 조정됩니다.`;
   }
+  // v3.6.2: 연령별 요금 비율 안내 + 국회 건의 버튼 상태
+  {
+    const fg = fin.fareGroup;
+    const fgNote = document.getElementById('fare-group-note');
+    if (fgNote) fgNote.innerHTML = `승차 비중(시나리오 가정값): 성인 <strong>${(fg.adultShare * 100).toFixed(1)}%</strong> · 어린이 <strong>${(fg.childShare * 100).toFixed(1)}%</strong> · 청소년 <strong>${(fg.youthShare * 100).toFixed(1)}%</strong> · 노약자 <strong>${(fg.seniorShare * 100).toFixed(1)}%</strong> <span class="dim">(평균 고령비율 ${fg.avgSenior.toFixed(1)}% × 무임 비율 ${fg.freeRidePct}% 보정)</span> → 실효 운임 배율 <strong>×${fg.blendedMul.toFixed(3)}</strong><br/>
+      감면 반영(성인 정상운임 ${formatMoney(fin.grossFareFull)} 기준): 노약자 무임 <strong>−${formatMoney(fin.freeRideDeduction)}</strong> · 어린이 <strong>−${formatMoney(fin.childDiscount)}</strong> · 청소년 <strong>−${formatMoney(fin.youthDiscount)}</strong> → 실제 운임 수익 <strong>${formatMoney(fin.grossFare)}</strong> <span class="dim">(gross에 이미 반영 · 이중 차감 없음)</span><br/>
+      <span style="color:var(--danger);font-weight:800;">트레이드오프:</span> 노약자 요금 비율 +1%p마다 월 수익 <strong>+${formatMoney(Math.round(fin.grossFareFull * fg.seniorShare / 100))}</strong> · 민원 +0.6건 · 만족도 −0.25%p(즉시 반영) + 매일 만족도 −(비율×1.5)%p · 민원 +(비율×12)건. 0% = 현행 무임(<strong>노인복지법 제26조</strong>).`;
+    const asmBtn = document.getElementById('btn-open-assembly');
+    const asmNote = document.getElementById('assembly-note');
+    const stAsm = ensureAssemblyState(city);
+    const cdLeft = assemblyCooldownLeft(city);
+    if (asmBtn) {
+      asmBtn.disabled = cdLeft > 0;
+      asmBtn.textContent = cdLeft > 0 ? `🏛 국회 건의 · 다음 회기까지 D−${cdLeft}일` : '🏛 국회 건의 (무임승차 개편안)';
+    }
+    if (asmNote) asmNote.innerHTML = stAsm.lastResult
+      ? `최근 국회 건의 (${stAsm.lastResult.day}일차): <strong>${escapeHtml(stAsm.lastResult.label)}</strong> — ${escapeHtml(stAsm.lastResult.optionLabel)}<br/>${escapeHtml(stAsm.lastResult.effectTxt)}${cdLeft > 0 ? ` <span style="color:var(--danger);font-weight:700;">(다음 회기 D−${cdLeft}일)</span>` : ''}`
+      : '무임승차 개편은 국회(노인복지법 제26조 개정) 권한입니다 — 3가지 개편안 중 하나를 건의해 보세요 (통과 25% · 보완 40% · 부결·보류 35% · 쿨다운 30일).';
+  }
+
   const sumCheck = fin.lineRows.reduce((a, b) => a + b.totalOpex, 0);
   const ok = sumCheck === fin.sumLineOpex && (fin.sumLineOpex + fin.recoveryCost + fin.peakPowerCharge + fin.maintCost + fin.shuttleCost + fin.depotHaulCost === fin.totalOpex);
   const fareInvOk = fin.grossFare === fin.lineRows.reduce((a, b) => a + b.fareRevenue, 0)
@@ -10752,12 +11268,12 @@ function refreshFinanceTab() {
   }
 
   document.getElementById('fin-summary-card').innerHTML = `<table><tbody>
-    <tr><td>월간 예상 운임 수익 (노선별 합산${fin.investorShareTotal > 0 ? ' · gross' : ''})${fin.fareEvMul < 1 ? ' (정기권 배수 ×' + fin.fareEvMul.toFixed(2) + ')' : ''}</td><td class="num">${formatMoney(fin.netFare)}</td></tr>
+    <tr><td>월간 예상 운임 수익 (노선별 합산${fin.investorShareTotal > 0 ? ' · gross' : ''} · 연령별 요금 비율 ×${fin.blendedFareMul.toFixed(3)}${fin.fareEvMul < 1 ? ' · 정기권 배수 ×' + fin.fareEvMul.toFixed(2) : ''})</td><td class="num">${formatMoney(fin.netFare)}</td></tr>
     ${fin.investorShareTotal > 0 ? `<tr><td>🏗 민자(BTO) 투자자 배분 — 월 운임 수익 30% (${fin.btoLineCount}개 노선) <span class="tag amber">시나리오 가정값</span></td><td class="num" style="color:var(--danger);">-${formatMoney(fin.investorShareTotal)}</td></tr>` : ''}
     ${fin.compCity
       ? `<tr><td>🚆 경쟁 사업자 분담률 (시나리오 가정값) — ${fin.compOn ? (fin.compRowsCount > 0 ? `평균 점유율 ${((fin.compAvgShare || 0) * 100).toFixed(1)}% · 경쟁 반영 노선 ${fin.compRowsCount}개` : '반경 1.2km 내 경쟁사 없음 → 점유율 100%') : '경쟁 모드 OFF (분담률 미반영)'}</td><td class="num">${fin.compOn ? (fin.compRowsCount > 0 ? `${((fin.compAvgShare || 0) * 100).toFixed(1)}%` : '100%') : '미반영'}</td></tr>`
       : `<tr><td class="dim">🚆 경쟁 사업자 분담률</td><td class="num dim">경쟁사 참고 데이터 없음</td></tr>`}
-    <tr><td>무임승차 차감 (${fin.effectiveFreePct.toFixed(1)}%)${fin.investorShareTotal > 0 ? ' · 투자자 배분 후 기준' : ''}</td><td class="num" style="color:var(--danger);">-${formatMoney(fin.freeRideDeduction)}</td></tr>
+    <tr><td>└ 연령별 요금 비율 반영 — 노약자 무임 감면 ${formatMoney(fin.freeRideDeduction)} · 어린이 ${formatMoney(fin.childDiscount)} · 청소년 ${formatMoney(fin.youthDiscount)} <span class="dim">(성인 정상운임 ${formatMoney(fin.grossFareFull)} 대비 · gross에 이미 반영 · 이중 차감 없음)</span></td><td class="num dim">반영됨</td></tr>
     <tr><td>부대수익(역세권·환승)</td><td class="num" style="color:var(--positive);">+${formatMoney(fin.ancillaryRevenue)}</td></tr>
     <tr><td>유상 역명병기 수입 (${(city.stations || []).filter(s => s.naming).length}개 역) <span class="tag amber">가정값</span></td><td class="num" style="color:var(--positive);">+${formatMoney(fin.namingRevenue)}</td></tr>
     <tr><td>공공·취약구 보조금</td><td class="num" style="color:var(--positive);">+${formatMoney(fin.subsidy)}</td></tr>
@@ -10828,7 +11344,7 @@ function openPnLModal() {
       <tr><td>총 예상 운임 수익 (gross · 노선별 운임 합산 · 일 ${formatNum(fin.lineRows.reduce((a, r) => a + r.dailyRiders, 0))}명 승차 기준 × 30일)</td><td class="num">${formatMoney(fin.grossFare)}</td></tr>
       <tr><td>민자(BTO) 투자자 배분 — 월 운임 수익 ${BTO_INVESTOR_SHARE_PCT}% (${fin.btoLineCount}개 노선 · 시나리오 가정값)</td><td class="num" style="color:var(--danger);">-${formatMoney(fin.investorShareTotal)}</td></tr>
       <tr><td>장애·재해 운임 손실</td><td class="num" style="color:var(--danger);">-${formatMoney(fin.fareLoss)}</td></tr>
-      <tr><td>무임승차 차감 (평균 고령비율 반영 ${fin.effectiveFreePct.toFixed(1)}%)</td><td class="num" style="color:var(--danger);">-${formatMoney(fin.freeRideDeduction)}</td></tr>
+      <tr><td>요금 감면 반영 내역 (성인 정상운임 ${formatMoney(fin.grossFareFull)} × 실효 배율 ${fin.blendedFareMul.toFixed(3)} = ${formatMoney(fin.grossFare)} · gross에 이미 반영 · 별도 차감 없음)</td><td class="num dim">노약자 −${formatMoney(fin.freeRideDeduction)} · 어린이 −${formatMoney(fin.childDiscount)} · 청소년 −${formatMoney(fin.youthDiscount)}</td></tr>
       <tr><td>역세권 상업·부대수익</td><td class="num" style="color:var(--positive);">+${formatMoney(fin.ancillaryRevenue)}</td></tr>
       <tr><td>유상 역명병기 수입 (${(city.stations || []).filter(s => s.naming).length}개 역) <span class="tag amber">가정값</span></td><td class="num" style="color:var(--positive);">+${formatMoney(fin.namingRevenue)}</td></tr>
       <tr><td>취약구·공공성 보조금${fin.satPenaltyPct > 0 ? ` <span style="color:var(--danger);">(시민 만족도 감점 −${fin.satPenaltyPct}%)</span>` : ''}</td><td class="num" style="color:var(--positive);">+${formatMoney(fin.subsidy)}</td></tr>
@@ -10957,6 +11473,14 @@ function loadJSON(file) {
         if (!(v.nextThroughSeq > 0)) v.nextThroughSeq = 1;
         if (typeof v.satisfaction !== 'number') v.satisfaction = SAT_START;
         if (typeof v.complaints !== 'number') v.complaints = 0;
+        if (v.params && typeof v.params === 'object') {   // v3.6.2: 연령별 요금 비율 기본값 호환
+          if (typeof v.params.childFarePct !== 'number') v.params.childFarePct = 50;
+          if (typeof v.params.youthFarePct !== 'number') v.params.youthFarePct = 80;
+          if (typeof v.params.seniorFarePct !== 'number') v.params.seniorFarePct = 0;
+          if (typeof v.params.childSharePct !== 'number') v.params.childSharePct = 5;
+          if (typeof v.params.youthSharePct !== 'number') v.params.youthSharePct = 10;
+        }
+        if (!v.assemblyBill || typeof v.assemblyBill !== 'object') v.assemblyBill = { cooldownUntilDay: 0, attempts: 0, lastResult: null };
         if (typeof v.autoIncidentTimer !== 'number') v.autoIncidentTimer = null;
         if (v.autoNotice === undefined) v.autoNotice = null;
         if (!Array.isArray(v.devZones)) v.devZones = [];
@@ -11395,6 +11919,7 @@ function bindUIEvents() {
     city.maint = { enabled: city.maint?.enabled !== false, cycleDays: OVERHAUL_CYCLE_DAYS, durationDays: OVERHAUL_DURATION_DAYS, slots: [], nextDue: [], costMonth: 0 };
     city.autoIncidentTimer = null; city.autoNotice = null;
     city.satisfaction = SAT_START; city.complaints = 0; city.satTrend = 0;
+    city.assemblyBill = { cooldownUntilDay: 0, attempts: 0, lastResult: null };   // v3.6.2: 국회 건의 상태 초기화
     city.devZones = []; city.devSeq = 1; city.nextDevDay = APP.simDay + 6; city._devGap = 6;
     Object.values(CITIES).forEach(c => ensureMaintState(c));
     city.nextDevDay = APP.simDay + 6;
@@ -11483,6 +12008,7 @@ function bindUIEvents() {
     APP.showDemandHints = !APP.showDemandHints;
     hintBtnB.classList.toggle('active', !!APP.showDemandHints);
     hintBtnB.textContent = APP.showDemandHints ? '수요 힌트 ON' : '수요 힌트 OFF';
+    { const hkr = document.getElementById('hint-key-row'); if (hkr) hkr.style.display = APP.showDemandHints ? '' : 'none'; }   // v3.6.2: 1줄 범례 즉시 동기화
     saveToLocalStorage();
     renderMap();
     toast(APP.showDemandHints ? '수요 힌트 ON — 도시별 도심·부도심·업무·주거·대학·고령 거점 라벨 표시' : '수요 힌트 OFF');
@@ -11569,7 +12095,11 @@ function bindUIEvents() {
   document.getElementById('input-json-file').addEventListener('change', (e) => { if (e.target.files[0]) loadJSON(e.target.files[0]); e.target.value = ''; });
   document.getElementById('btn-export-png').addEventListener('click', exportPNG);
 
-  document.querySelectorAll('#map-tools-float button[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+  document.querySelectorAll('#build-dock button[data-tool], #map-tools-float button[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+  { // v3.6.2: 모드 필 [완료] → 선택·이동으로 복귀 (건설 모드·보조 도구 독 닫힘)
+    const doneBtn = document.getElementById('btn-build-mode-done');
+    if (doneBtn) doneBtn.addEventListener('click', () => { setTool('select'); toast('건설 모드 종료 — 선택·이동으로 돌아왔습니다'); });
+  }
   document.getElementById('btn-fit').addEventListener('click', () => fitBounds(APP.viewMode === 'dong' && curCity().subDistricts.length ? 'dong' : 'all'));
   document.getElementById('heatmap-select').addEventListener('change', (e) => { APP.heatmapMode = e.target.value; refreshUI(); });
 
@@ -11610,7 +12140,7 @@ function bindUIEvents() {
   sbToggle.addEventListener('click', () => {
     sb.classList.toggle('collapsed');
     syncSidebarToggleLabel();
-    setTimeout(resizeCanvas, 220);
+    setTimeout(() => { resizeCanvas(); syncMapChromeLayout(); }, 220);
   });
   window.addEventListener('resize', () => { syncSidebarToggleLabel(); });
   // v3.4.1: 좁은 화면(태블릿 세로·폰)은 지도부터 보이도록 패널 접은 상태로 시작
@@ -11721,6 +12251,27 @@ function bindUIEvents() {
     bindNumApply('fare-input', 'btn-apply-fare', applyFareInput);
     bindNumApply('elast-input', 'btn-apply-elast', applyElastInput);
     bindNumApply('subsidy-cover-input', 'btn-apply-cover', applySubsidyCoverInput);
+    // v3.6.2: 연령별 요금 비율 (어린이·청소년·노약자)
+    bindNumApply('param-child-fare', 'btn-apply-child-fare', () => applyFareGroupInput('child'));
+    bindNumApply('param-youth-fare', 'btn-apply-youth-fare', () => applyFareGroupInput('youth'));
+    bindNumApply('param-senior-fare', 'btn-apply-senior-fare', () => applyFareGroupInput('senior'));
+  }
+  { // v3.6.2: 국회 건의 모달 (열기·옵션 선택·닫기 — 위임)
+    const asmModal = document.getElementById('modal-assembly');
+    if (asmModal) asmModal.addEventListener('click', (e) => {
+      if (e.target === asmModal) { asmModal.classList.remove('show'); return; }
+      const t = e.target.closest('button');
+      if (!t) return;
+      if (t.id === 'btn-assembly-close' || t.id === 'btn-assembly-cancel' || t.id === 'btn-assembly-done') { asmModal.classList.remove('show'); return; }
+      if (t.dataset.asmOpt) resolveAssemblyBill(t.dataset.asmOpt);
+    });
+    const openAsm = document.getElementById('btn-open-assembly');
+    if (openAsm) openAsm.addEventListener('click', () => {
+      const c = curCity();
+      const left = assemblyCooldownLeft(c);
+      if (left > 0) { toast(`국회 회기 진행 중 — 다음 건의까지 D−${left}일`); return; }
+      renderAssemblyModal();
+    });
   }
   document.getElementById('chk-settlement-popup').addEventListener('change', (e) => { APP.settlementAutoPopup = e.target.checked; });
   document.getElementById('btn-settle-disable').addEventListener('click', () => {
@@ -11771,7 +12322,7 @@ function bindUIEvents() {
       document.querySelectorAll('.speed-group button').forEach(x => x.classList.toggle('active', Number(x.dataset.spd) === APP.speed));
     }
   });
-  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('resize', () => { resizeCanvas(); syncMapChromeLayout(); });
 }
 
 
@@ -11917,6 +12468,14 @@ function loadFromLocalStorage() {
       if (!Array.isArray(v.devZones)) v.devZones = [];
       if (typeof v.satisfaction !== 'number') v.satisfaction = SAT_START;
       if (typeof v.complaints !== 'number') v.complaints = 0;
+      if (v.params && typeof v.params === 'object') {   // v3.6.2: 연령별 요금 비율 기본값 호환
+        if (typeof v.params.childFarePct !== 'number') v.params.childFarePct = 50;
+        if (typeof v.params.youthFarePct !== 'number') v.params.youthFarePct = 80;
+        if (typeof v.params.seniorFarePct !== 'number') v.params.seniorFarePct = 0;
+        if (typeof v.params.childSharePct !== 'number') v.params.childSharePct = 5;
+        if (typeof v.params.youthSharePct !== 'number') v.params.youthSharePct = 10;
+      }
+      if (!v.assemblyBill || typeof v.assemblyBill !== 'object') v.assemblyBill = { cooldownUntilDay: 0, attempts: 0, lastResult: null };
       if (Array.isArray(v.lines)) v.lines.forEach(l => { normalizeLineTrains(l); ensureLinePlanState(v, l); });   // v3.5.2: 구버전 저장 호환
       CITIES[k] = Object.assign(CITIES[k], v);
     }
@@ -11947,6 +12506,8 @@ function init() {
 /* v3.6: E2E 검증용 읽기 전용 스냅샷 (게임 상태를 바꾸지 않음) */
 window.__simDebug = {
   llToScreen: (lat, lon) => llToScreen(lat, lon),
+  osmInfo: () => ({ showOsm: APP.showOsm, osmBlocked: !!APP.osmBlocked, tilesOk: Array.from(osmTiles.values()).filter(t => t.status === 'ok').length, tilesTotal: osmTiles.size, heatmapMode: APP.heatmapMode, viewMode: APP.viewMode }),
+  heatOverlayColor: (mode, t) => cellHeatOverlayColor(mode, t),
   snapshot: () => {
     const c = curCity();
     const fin = computeFinancials(c);
@@ -11954,6 +12515,10 @@ window.__simDebug = {
       cityId: APP.cityId, mode: APP.mode, feasOn: APP.feasOn, competitionMode: APP.competitionMode !== false,
       newLineFunding: APP.newLineFunding, simDay: APP.simDay, simMinutes: APP.simMinutes, speed: APP.speed,
       budget: c.budget, dailyRiders: c.dailyRiders, selectedLineId: APP.selectedLineId, tool: APP.tool,
+      satisfaction: Math.round(c.satisfaction ?? 0), complaints: Math.round(c.complaints || 0),
+      params: { fare: c.params.fare, freeRidePct: c.params.freeRidePct, childFarePct: c.params.childFarePct ?? 50, youthFarePct: c.params.youthFarePct ?? 80, seniorFarePct: c.params.seniorFarePct ?? 0, childSharePct: c.params.childSharePct ?? 5, youthSharePct: c.params.youthSharePct ?? 10 },
+      assembly: { cooldownUntilDay: (c.assemblyBill && c.assemblyBill.cooldownUntilDay) || 0, attempts: (c.assemblyBill && c.assemblyBill.attempts) || 0, lastResult: (c.assemblyBill && c.assemblyBill.lastResult) || null },
+      mapUi: { modeBuilding: document.getElementById('map-wrap').classList.contains('mode-building'), subOpen: document.getElementById('build-dock').classList.contains('sub-open'), pillShown: document.getElementById('build-mode-pill').classList.contains('show') },
       lines: c.lines.map(l => ({
         id: l.id, name: l.name, mode: l.mode, funding: l.funding, status: l.status, planned: !!l.planned,
         feasCleared: !!l.feasCleared, feasReviewing: l.feasReviewing ? Object.assign({}, l.feasReviewing) : null,
@@ -11967,6 +12532,8 @@ window.__simDebug = {
       fin: { grossFare: fin.grossFare, investorShareTotal: fin.investorShareTotal, fareAfterInvestor: fin.fareAfterInvestor, netFare: fin.netFare,
         fareLoss: fin.fareLoss, freeRideDeduction: fin.freeRideDeduction, totalOpex: fin.totalOpex, sumLineOpex: fin.sumLineOpex, netProfit: fin.netProfit,
         btoLineCount: fin.btoLineCount, compCity: fin.compCity, compOn: fin.compOn, compAvgShare: fin.compAvgShare, compRowsCount: fin.compRowsCount,
+        effectiveFreePct: fin.effectiveFreePct, blendedFareMul: fin.blendedFareMul, grossFareFull: fin.grossFareFull, childDiscount: fin.childDiscount, youthDiscount: fin.youthDiscount,
+        satisfaction: fin.satisfaction, complaints: fin.complaints,
         lineRows: fin.lineRows.map(r => ({ id: r.id, funding: r.funding, fareRevenue: r.fareRevenue, investorShare: r.investorShare, fareRevenueNet: r.fareRevenueNet,
           totalOpex: r.totalOpex, dailyRiders: r.dailyRiders, compShare: r.compShare })) }
     };
@@ -11980,9 +12547,9 @@ init();
 /* ==== v3.6.1: 첫 실행 3단계 튜토리얼 + 상단 [?] 도움말 버튼 ==== */
 (() => {
   'use strict';
-  const TUT_KEY = 'subway_sim_v3_6_1_tut_seen';
+  const TUT_KEY = 'subway_sim_v3_6_2_tut_seen';
   const TUT_TOTAL = 3;
-  const TUT_TITLES = { 1: '이걸로 뭘 알 수 있나요?', 2: '노약자·취약지역 보는 법', 3: '누르는 방법 & 기본 순서' };
+  const TUT_TITLES = { 1: '이걸로 뭘 알 수 있나요?', 2: '노약자·취약지역 보는 법', 3: '연결 순서 & 방식 차이' };
 
   const modal = document.getElementById('modal-tutorial');
   if (!modal) return;
