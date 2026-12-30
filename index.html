@@ -950,6 +950,7 @@
   .fg-assembly-btn { width: 100%; height: 40px; font-size: 13px; font-weight: 800; border-radius: 12px; background: linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 100%); border-color: #1e3a8a; color: #fff; box-shadow: 0 4px 12px rgba(30, 58, 138, 0.28); }
   .fg-assembly-btn:hover { background: #172554; }
   .fg-assembly-btn:disabled { opacity: 0.6; box-shadow: none; cursor: default; background: #64748b; border-color: #475569; }
+  .fg-tagless-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .modal.asm-modal { max-width: 560px; }
   .asm-options { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
   .asm-opt { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 12px 13px; border-radius: 14px; border: 1px solid var(--border-strong); background: #fff; cursor: pointer; font-family: inherit; }
@@ -1418,6 +1419,18 @@
           </div>
         </div>
 
+        <!-- v3.6.2: 태그리스(Tagless) 개찰구 — 비접촉 통과 결제 (시나리오 가정값) -->
+        <div class="sec" id="tagless-sec">
+          <div class="sec-title"><span class="st-left">태그리스(Tagless) 개찰구</span><span class="tag amber">시나리오 가정값</span></div>
+          <div class="card fg-card">
+            <div class="fg-tagless-row">
+              <span class="lbl" style="font-size:12px;color:var(--text-sub);font-weight:700;line-height:1.3;">비접촉 통과 결제 <span class="fg-sub">서울 9호선(25역)·인천 1~2호선 실제 도입 사례 참고</span></span>
+              <button type="button" id="btn-toggle-tagless" class="switch-btn" title="태그리스 개찰구 도입/철회 — 도입 시 1회 설비비(기본 ₩8억 또는 ₩3억 + 개통 역×₩2천만) · 시민 만족도 +2.5%p · 환승·개찰 혼잡 지표 −6%">태그리스 OFF</button>
+            </div>
+            <div class="fg-note" id="tagless-note"></div>
+          </div>
+        </div>
+
         <div class="sec" id="fare-elasticity-sec">
           <div class="sec-title"><span class="st-left">요금 탄력성 (운임별 수요 증감)</span><span class="tag amber">시나리오 가정값 · 수정 가능</span></div>
           <div class="card">
@@ -1695,7 +1708,8 @@
           </ul>
         </div>
         <div class="tut-gov">
-          <strong>누가 결정하나</strong> — 기본 계획·건설: <b>서울시(도기본)·국토부(대광위)</b> / 예타: <b>기재부·KDI</b> / 운영(편성·배차·기지): <b>운영기관(서울교통공사 등)</b> / 무임승차 개편: <b>국회(노인복지법 제26조 개정)</b>
+          <strong>누가 결정하나</strong> — 기본 계획·건설: <b>서울시(도기본)·국토부(대광위)</b> / 예타: <b>기재부·KDI</b> / 운영(편성·배차·기지): <b>운영기관(서울교통공사 등)</b> / 무임승차 개편: <b>국회(노인복지법 제26조 개정)</b><br/>
+          <span style="color:#92400e;">※ 예타·국회 무임승차 법 개정·기후동행패스 등 한국 제도·정책 규칙은 한국 시나리오 기준이며, 해외 도시에도 단순화해 동일 적용됩니다.</span>
         </div>
         <p class="tut-note">지도 이동은 드래그·핀치/휠, <span class="tut-key">전체 보기</span>로 화면 맞춤. <span class="tut-key">빈 지도</span>를 4.5초 안에 두 번 누르면 초기화됩니다. 다시 볼 때는 상단 <span class="tut-key">? 도움말</span>.</p>
       </section>
@@ -3152,6 +3166,7 @@ function makeCity(cfg) {
       seniorFarePct: 0,       // v3.6.2: 노약자(경로) 요금 비율(%) — 0 = 무임 (노인복지법 제26조)
       childSharePct: 5,       // v3.6.2: 시나리오 가정값 — 일 승차 중 어린이 비중(%)
       youthSharePct: 10,      // v3.6.2: 시나리오 가정값 — 일 승차 중 청소년 비중(%)
+      tagless: false,         // v3.6.2: 태그리스(Tagless) 개찰구 도입 여부
       subsidyMonthly: Math.round((cfg.operator === 'private' ? 0 : 70000000) * rate),          // v3.2: 3.2억→0.7억/월
       ancillaryPerHubMonthly: Math.round((cfg.operator === 'private' ? 110000000 : 18000000) * rate),   // v3.2: 4.2억→1.1억(민간) / 0.65억→0.18억(공영)
       fareElasticity: -0.30  // 시나리오 가정값 (직접 수정 가능)
@@ -4262,8 +4277,11 @@ function getTransferCorridorInfo(city, s) {
   const total = s.dailyRiders || 0;
   if (total <= 0) return null;
   const flow = total * (lIds.length >= 3 ? 0.75 : 0.6);   // 환승통로 유동 비율(가정값)
+  // v3.6.2: 태그리스(Tagless) 개찰구 ON — 비접촉 통과 결제로 개찰·환승 혼잡 지표 −6%
+  const taglessRelief = (city && city.params && city.params.tagless) ? 0.06 : 0;
+  const flowEff = flow * (1 - taglessRelief);
   const cap = TRANSFER_CORRIDOR_CAP * (lIds.length >= 3 ? 1.5 : 1.0);
-  return { ratio: flow / cap, flow: Math.round(flow), cap: Math.round(cap), lines: lIds.length };
+  return { ratio: flowEff / cap, flow: Math.round(flowEff), cap: Math.round(cap), lines: lIds.length };
 }
 
 function getDistrictVulnScore(d) {
@@ -9295,10 +9313,10 @@ const MGMT_EVENTS = [
     ]
   },
   {
-    id: 'climate', icon: '🌦', title: '기후동행카드·정기권 수익 구조 개편',
-    body: (city) => `서울시가 기후동행카드(월 정액·무제한) 확대 참여를 요청했습니다. 정기권 가입자가 늘면 이용객은 늘지만 건당 운임 수입은 줄어드는 구조입니다. 어떻게 하시겠습니까?`,
+    id: 'climate', icon: '🌦', title: '기후동행패스(모두의카드 통합)·정기권 수익 구조 개편',
+    body: (city) => `2026년 9월 1일 서울시가 기후동행카드 30일권을 정부 '모두의카드'·K-패스와 연계한 '기후동행패스'로 통합했습니다 — 정부·서울시 50:50 분담, GTX·신분당선까지 포함. 이용객은 늘지만 건당 운임 수입은 줄고, 노조·역 직원의 업무 부담과 카드 전환 비용 마찰도 제기됩니다. 어떻게 하시겠습니까?`,
     choices: [
-      { label: '기후동행카드 참여 확대 (정기권 활성화)', costKRW: 0, sat: +3, complaint: -2, demandMul: 1.06, demandDays: 12, fareMul: 0.88, fareDays: 12, desc: '운임 수입 −12%(정기권 환산) · 이용객 +6% · 만족도 +3 (12일)' },
+      { label: '기후동행패스 참여 확대 (정기권 활성화)', costKRW: 0, sat: +3, complaint: -2, demandMul: 1.06, demandDays: 12, fareMul: 0.88, fareDays: 12, desc: '운임 수입 −12%(정기권 환산) · 이용객 +6% · 만족도 +3 (12일) · 카드 전환·역 직원 업무 부담 마찰' },
       { label: '거리비례 운임 유지 (참여 보류)', costKRW: 0, sat: -2, complaint: +5, desc: '운임 수입 유지 · 시민 기대 어긋나 민원 +5 · 만족도 −2' }
     ]
   },
@@ -10964,6 +10982,48 @@ function applyElastInput() {
   toast(`가격 탄력성 계수 ${v.toFixed(2)} 적용`);
 }
 
+/* ===== v3.6.2: 태그리스(Tagless) 개찰구 — 비접촉 통과 결제 (시나리오 가정값) =====
+   · 서울 9호선(25역)·인천 1~2호선 실제 도입 사례 참고 · 1회 설비비 = max(₩8억, ₩3억 + 개통 역×₩2천만)
+   · ON: 시민 만족도 +2.5%p · 환승·개찰 혼잡 지표 −6% (getTransferCorridorInfo) / OFF(철회): 만족도 −2 · 민원 +3 (환급 없음) */
+const TAGLESS_MIN_KRW = 800000000;
+const TAGLESS_BASE_KRW = 300000000;
+const TAGLESS_PER_STATION_KRW = 20000000;
+const TAGLESS_SAT_GAIN = 2.5;
+const TAGLESS_CONG_RELIEF = 0.06;
+function getTaglessOpenStationCount(city) {
+  return (city.stations || []).filter(s => !s.planned && (s.buildProgress >= 1 || APP.mode === 'sandbox')).length;
+}
+function getTaglessCost(city) {
+  const rate = CURRENCY[city.currency].rateFromKRW;
+  const n = getTaglessOpenStationCount(city);
+  const krw = Math.max(TAGLESS_MIN_KRW, TAGLESS_BASE_KRW + n * TAGLESS_PER_STATION_KRW);
+  return Math.round(krw * rate);
+}
+function applyTaglessToggle() {
+  const city = curCity();
+  if (!city.params) return;
+  if (!city.params.tagless) {
+    const cost = getTaglessCost(city);
+    if (APP.mode === 'management' && city.budget < cost) {
+      toast(`예산 부족 — 태그리스 개찰구 도입비 ${formatMoney(cost)} · 현재 예산 ${formatMoney(city.budget)}`);
+      return;
+    }
+    pushUndo();
+    if (APP.mode === 'management') city.budget = Math.round(city.budget - cost);
+    city.params.tagless = true;
+    city.satisfaction = clamp((city.satisfaction ?? SAT_START) + TAGLESS_SAT_GAIN, 0, 100);
+    recomputeNetworkMetrics(); refreshUI();
+    toast(`🚪 태그리스 개찰구 도입 — 1회 설비비 ${formatMoney(cost)} · 시민 만족도 +${TAGLESS_SAT_GAIN}%p · 환승·개찰 혼잡 −${Math.round(TAGLESS_CONG_RELIEF * 100)}%`);
+  } else {
+    pushUndo();
+    city.params.tagless = false;
+    city.satisfaction = clamp((city.satisfaction ?? SAT_START) - 2, 0, 100);
+    city.complaints = Math.round((city.complaints || 0) + 3);
+    recomputeNetworkMetrics(); refreshUI();
+    toast('🚪 태그리스 개찰구 철회 — 만족도 −2 · 민원 +3 (설비비 환급 없음)');
+  }
+}
+
 function applyFareGroupInput(kind) {
   // v3.6.2: 어린이·청소년·노약자(경로) 요금 비율 적용 + 즉시 여론 반응 (시나리오 가정값)
   const city = curCity();
@@ -11237,6 +11297,23 @@ function refreshFinanceTab() {
       : '무임승차 개편은 국회(노인복지법 제26조 개정) 권한입니다 — 3가지 개편안 중 하나를 건의해 보세요 (통과 25% · 보완 40% · 부결·보류 35% · 쿨다운 30일).';
   }
 
+  // v3.6.2: 태그리스(Tagless) 개찰구 버튼·안내
+  {
+    const tBtn = document.getElementById('btn-toggle-tagless');
+    const tNote = document.getElementById('tagless-note');
+    const tOn = !!city.params.tagless;
+    const tCost = getTaglessCost(city);
+    const tSt = getTaglessOpenStationCount(city);
+    if (tBtn) {
+      tBtn.textContent = `태그리스 ${tOn ? 'ON' : 'OFF'}`;
+      tBtn.classList.toggle('on', tOn);
+      tBtn.title = tOn ? '태그리스 개찰구 운영 중 — 누르면 철회 (만족도 −2 · 민원 +3 · 설비비 환급 없음)' : `태그리스 개찰구 도입 — 1회 설비비 ${formatMoney(tCost)} · 시민 만족도 +${TAGLESS_SAT_GAIN}%p · 환승·개찰 혼잡 지표 −${Math.round(TAGLESS_CONG_RELIEF * 100)}%`;
+    }
+    if (tNote) tNote.innerHTML = tOn
+      ? `도입됨 — 1회 설비비 <strong>${formatMoney(tCost)}</strong> 반영 완료(개통 역 ${tSt}개) · <strong>시민 만족도 +${TAGLESS_SAT_GAIN}%p</strong> · <strong>환승·개찰 혼잡 지표 −${Math.round(TAGLESS_CONG_RELIEF * 100)}%</strong> (환승통로 100%↑ 역 ${city.xferCongCount || 0}곳). 철회해도 설비비는 환급되지 않습니다.`
+      : `도입 시 1회 설비비 <strong>${formatMoney(tCost)}</strong> 차감 (기본 ₩8억 또는 ₩3억 + 개통 역 ${tSt}개×₩2천만 · 1회) · <strong>시민 만족도 +${TAGLESS_SAT_GAIN}%p</strong> · <strong>환승·개찰 혼잡 지표 −${Math.round(TAGLESS_CONG_RELIEF * 100)}%</strong> — 서울 9호선(25역)·인천 1~2호선 실제 도입 사례 참고, 금액·효과는 시나리오 가정값입니다.`;
+  }
+
   const sumCheck = fin.lineRows.reduce((a, b) => a + b.totalOpex, 0);
   const ok = sumCheck === fin.sumLineOpex && (fin.sumLineOpex + fin.recoveryCost + fin.peakPowerCharge + fin.maintCost + fin.shuttleCost + fin.depotHaulCost === fin.totalOpex);
   const fareInvOk = fin.grossFare === fin.lineRows.reduce((a, b) => a + b.fareRevenue, 0)
@@ -11264,7 +11341,7 @@ function refreshFinanceTab() {
   if (issueEl) {
     const coverPct = fin.freeRideDeduction > 0 ? Math.round(fin.subsidy / fin.freeRideDeduction * 100) : 0;
     issueEl.innerHTML = `<div class="row"><strong>최신 운영 이슈 지표</strong><span class="tag amber">시나리오 가정값</span></div>
-      <div class="dim" style="margin-top:4px;line-height:1.55;">🧓 <strong>무임승차 손실 보전 갈등</strong> — 무임승차 차감 월 ${formatMoney(fin.freeRideDeduction)} · 보조금 보전율 ${coverPct}% ${(fin.freeRideDeduction > fin.subsidy && fin.freeRideDeduction > 0) ? '<span style="color:var(--danger);font-weight:700;">(보전 부족 — 갈등 위험)</span>' : '(보전 양호)'}<br/>🌦 <strong>기후동행카드·정기권 수익 구조</strong> — 운임 환산 배율 ×${fin.fareEvMul.toFixed(2)}${fin.fareEvMul < 1 ? ' <span style="color:var(--danger);font-weight:700;">(정기권 할인 적용 중)</span>' : ' (거리비례 운임 기준)'}</div>`;
+      <div class="dim" style="margin-top:4px;line-height:1.55;">🧓 <strong>무임승차 손실 보전 갈등</strong> — 무임승차 차감 월 ${formatMoney(fin.freeRideDeduction)} · 보조금 보전율 ${coverPct}% ${(fin.freeRideDeduction > fin.subsidy && fin.freeRideDeduction > 0) ? '<span style="color:var(--danger);font-weight:700;">(보전 부족 — 갈등 위험)</span>' : '(보전 양호)'}<br/>🌦 <strong>기후동행패스(모두의카드 통합)·정기권 수익 구조</strong> — 운임 환산 배율 ×${fin.fareEvMul.toFixed(2)}${fin.fareEvMul < 1 ? ' <span style="color:var(--danger);font-weight:700;">(정기권 할인 적용 중)</span>' : ' (거리비례 운임 기준)'}</div>`;
   }
 
   document.getElementById('fin-summary-card').innerHTML = `<table><tbody>
@@ -11479,6 +11556,7 @@ function loadJSON(file) {
           if (typeof v.params.seniorFarePct !== 'number') v.params.seniorFarePct = 0;
           if (typeof v.params.childSharePct !== 'number') v.params.childSharePct = 5;
           if (typeof v.params.youthSharePct !== 'number') v.params.youthSharePct = 10;
+          if (typeof v.params.tagless !== 'boolean') v.params.tagless = false;
         }
         if (!v.assemblyBill || typeof v.assemblyBill !== 'object') v.assemblyBill = { cooldownUntilDay: 0, attempts: 0, lastResult: null };
         if (typeof v.autoIncidentTimer !== 'number') v.autoIncidentTimer = null;
@@ -11920,6 +11998,7 @@ function bindUIEvents() {
     city.autoIncidentTimer = null; city.autoNotice = null;
     city.satisfaction = SAT_START; city.complaints = 0; city.satTrend = 0;
     city.assemblyBill = { cooldownUntilDay: 0, attempts: 0, lastResult: null };   // v3.6.2: 국회 건의 상태 초기화
+    if (city.params) city.params.tagless = false;                                 // v3.6.2: 태그리스 개찰구 초기화
     city.devZones = []; city.devSeq = 1; city.nextDevDay = APP.simDay + 6; city._devGap = 6;
     Object.values(CITIES).forEach(c => ensureMaintState(c));
     city.nextDevDay = APP.simDay + 6;
@@ -12272,6 +12351,9 @@ function bindUIEvents() {
       if (left > 0) { toast(`국회 회기 진행 중 — 다음 건의까지 D−${left}일`); return; }
       renderAssemblyModal();
     });
+    // v3.6.2: 태그리스 개찰구 토글
+    const tagBtn = document.getElementById('btn-toggle-tagless');
+    if (tagBtn) tagBtn.addEventListener('click', applyTaglessToggle);
   }
   document.getElementById('chk-settlement-popup').addEventListener('change', (e) => { APP.settlementAutoPopup = e.target.checked; });
   document.getElementById('btn-settle-disable').addEventListener('click', () => {
@@ -12474,6 +12556,7 @@ function loadFromLocalStorage() {
         if (typeof v.params.seniorFarePct !== 'number') v.params.seniorFarePct = 0;
         if (typeof v.params.childSharePct !== 'number') v.params.childSharePct = 5;
         if (typeof v.params.youthSharePct !== 'number') v.params.youthSharePct = 10;
+        if (typeof v.params.tagless !== 'boolean') v.params.tagless = false;
       }
       if (!v.assemblyBill || typeof v.assemblyBill !== 'object') v.assemblyBill = { cooldownUntilDay: 0, attempts: 0, lastResult: null };
       if (Array.isArray(v.lines)) v.lines.forEach(l => { normalizeLineTrains(l); ensureLinePlanState(v, l); });   // v3.5.2: 구버전 저장 호환
@@ -12516,7 +12599,8 @@ window.__simDebug = {
       newLineFunding: APP.newLineFunding, simDay: APP.simDay, simMinutes: APP.simMinutes, speed: APP.speed,
       budget: c.budget, dailyRiders: c.dailyRiders, selectedLineId: APP.selectedLineId, tool: APP.tool,
       satisfaction: Math.round(c.satisfaction ?? 0), complaints: Math.round(c.complaints || 0),
-      params: { fare: c.params.fare, freeRidePct: c.params.freeRidePct, childFarePct: c.params.childFarePct ?? 50, youthFarePct: c.params.youthFarePct ?? 80, seniorFarePct: c.params.seniorFarePct ?? 0, childSharePct: c.params.childSharePct ?? 5, youthSharePct: c.params.youthSharePct ?? 10 },
+      params: { fare: c.params.fare, freeRidePct: c.params.freeRidePct, childFarePct: c.params.childFarePct ?? 50, youthFarePct: c.params.youthFarePct ?? 80, seniorFarePct: c.params.seniorFarePct ?? 0, childSharePct: c.params.childSharePct ?? 5, youthSharePct: c.params.youthSharePct ?? 10, tagless: !!c.params.tagless },
+      xfer: { count: c.xferCongCount || 0, stations: c.stations.filter(s => s.isTransfer && s.xferCong > 0).map(s => ({ id: s.id, name: s.name, xferCong: s.xferCong })) },
       assembly: { cooldownUntilDay: (c.assemblyBill && c.assemblyBill.cooldownUntilDay) || 0, attempts: (c.assemblyBill && c.assemblyBill.attempts) || 0, lastResult: (c.assemblyBill && c.assemblyBill.lastResult) || null },
       mapUi: { modeBuilding: document.getElementById('map-wrap').classList.contains('mode-building'), subOpen: document.getElementById('build-dock').classList.contains('sub-open'), pillShown: document.getElementById('build-mode-pill').classList.contains('show') },
       lines: c.lines.map(l => ({
