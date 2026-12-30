@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>멀티 도시 광역 지하철 노선 설계 · 관제 · 경영 시뮬레이터 v3.6.2</title>
+<title>멀티 도시 광역 지하철 노선 설계 · 관제 · 경영 시뮬레이터 v3.6.3</title>
 <style>
   /* =====================================================================
      v3.4.1 — "metropolitan HUD" 3-tone design system
@@ -986,6 +986,232 @@
     #build-dock #btn-dock-select { min-width: 72px; padding: 0 10px; }
   }
 
+
+  /* =====================================================================
+     v3.6.3 PATCH: 왼쪽 아래 아이콘 타일 도구 독 · 6탭 · KPI 팝업 ·
+                   시설·연구 업그레이드 · 6단계 따라 누르기 가이드
+     ===================================================================== */
+  /* ---- 6탭 막대 (356px 사이드바에서 6개 라벨이 잘리지 않게 컴팩트) ---- */
+  .tab-bar { grid-template-columns: repeat(6, 1fr); gap: 2px; padding: 7px 4px 6px; }
+  .tab-btn { padding: 0 1px; font-size: 10px; letter-spacing: -0.05em; }
+  @media (pointer: coarse), (max-width: 1024px) {
+    .tab-btn { height: 46px; font-size: 9.5px; letter-spacing: -0.055em; }
+  }
+
+  /* ---- 왼쪽 아래 아이콘 우선 타일 도구 독 ---- */
+  #build-dock {
+    position: absolute; left: calc(14px + env(safe-area-inset-left, 0px));
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    transform: none; z-index: 14;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+    width: max-content; max-width: calc(100% - 28px); pointer-events: none;
+  }
+  #build-dock > * { pointer-events: auto; }
+  #build-dock .dock-main {
+    display: flex; align-items: flex-end; justify-content: flex-start; gap: 8px;
+    padding: 7px; border-radius: 22px;
+    background: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(16px) saturate(1.25); backdrop-filter: blur(16px) saturate(1.25);
+    border: 1px solid rgba(255, 255, 255, 0.82); box-shadow: var(--shadow-md);
+    max-width: 100%; height: auto;
+  }
+  #build-dock .dock-tile {
+    border: 1px solid var(--border-strong); background: #fff; color: #243149;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    cursor: pointer; font-family: inherit; flex-shrink: 0;
+    box-shadow: 0 1px 2px rgba(11, 18, 32, 0.06);
+    transition: transform 0.08s ease, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  }
+  #build-dock .dock-tile:hover { background: var(--paper-2); border-color: #b6c3d8; transform: translateY(-1px); }
+  #build-dock .dock-tile:active { transform: translateY(1px); }
+  #build-dock .dock-tile .dock-ico { width: 32px; height: 32px; display: block; flex-shrink: 0; }
+  #build-dock .dock-tile .dock-tile-lbl { font-size: 12.5px; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; line-height: 1.1; }
+  #build-dock #btn-dock-select, #build-dock #btn-dock-build {
+    width: 88px; height: 88px; min-height: 88px; min-width: 0; padding: 9px 6px 8px; border-radius: 18px;
+    font-size: 12.5px; gap: 5px; letter-spacing: -0.02em;
+  }
+  #build-dock #btn-dock-select.active, #build-dock #btn-dock-select.active:hover {
+    background: #1e293b; border-color: #0f172a; color: #fff; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.3);
+  }
+  #build-dock #btn-dock-build {
+    width: 106px; height: 98px; min-height: 98px; padding: 10px 8px 9px; border-radius: 20px;
+    font-size: 13.5px; font-weight: 900;
+    background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%); border: 1px solid #1d4ed8; color: #fff;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.38);
+  }
+  #build-dock #btn-dock-build:hover { background: linear-gradient(180deg, #2f74ee 0%, #1d4ed8 100%); }
+  #build-dock #btn-dock-build.active, #build-dock #btn-dock-build.active:hover {
+    background: linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%); border-color: #1e3a8a;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.22), 0 6px 18px rgba(30, 64, 175, 0.45);
+  }
+  #build-dock #btn-dock-build .dock-ico { width: 38px; height: 38px; }
+  #build-dock #btn-dock-build .dock-tile-lbl { font-size: 13.5px; }
+  #build-dock .dock-sub { align-self: flex-start; }
+  @media (max-width: 600px) {
+    #build-dock #btn-dock-select { width: 82px; height: 82px; min-height: 82px; padding: 8px 5px 7px; border-radius: 17px; }
+    #build-dock #btn-dock-build { width: 96px; height: 90px; min-height: 90px; padding: 9px 6px 8px; border-radius: 18px; }
+    #build-dock #btn-dock-build .dock-ico { width: 34px; height: 34px; }
+    #build-dock .dock-tile .dock-ico { width: 29px; height: 29px; }
+    #build-dock .dock-sub .dock-btn { height: 42px; }
+  }
+
+  /* ---- 상단 도구 막대로 이동한 예타 심사 토글 (비활성: 보라 테두리) ---- */
+  #map-tools-float #btn-toggle-feas { font-weight: 800; border-color: #c4b5fd; color: #5b21b6; background: #f5f3ff; }
+  #map-tools-float #btn-toggle-feas:hover { background: #ede9fe; border-color: #a78bfa; }
+  #map-tools-float #btn-toggle-feas.active, #map-tools-float #btn-toggle-feas.active:hover { background: var(--violet); border-color: var(--violet); color: #fff; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.28); }
+
+  /* ---- 범례·팁·확정 바·토스트 오프셋 (왼쪽 아래 독 기준) ---- */
+  #map-status-float {
+    left: calc(14px + env(safe-area-inset-left, 0px));
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px) + var(--dock-h, 96px) + 10px);
+    max-width: min(430px, calc(100% - 28px));
+  }
+  #build-confirm-bar { bottom: calc(14px + env(safe-area-inset-bottom, 0px) + var(--dock-h, 96px) + 10px); }
+  #toast { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .has-confirm #toast { bottom: calc(var(--dock-h, 96px) + 118px); }
+  @media (max-width: 1100px) {
+    #toast { bottom: calc(14px + env(safe-area-inset-bottom, 0px) + var(--dock-h, 96px) + 8px); }
+    .has-confirm #toast { bottom: calc(14px + env(safe-area-inset-bottom, 0px) + var(--dock-h, 96px) + 132px); }
+  }
+
+  /* ---- 팁 카드 × 닫기 ---- */
+  #hint-pill { position: relative; padding-right: 32px; }
+  #hint-pill.tip-hidden { display: none !important; }
+  .tip-close {
+    position: absolute; top: 4px; right: 5px; width: 24px; height: 24px; padding: 0;
+    border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text-dim);
+    font-size: 17px; font-weight: 800; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .tip-close:hover { background: #e8edf5; border-color: var(--border); color: var(--text-main); }
+
+  /* ---- 클릭 가능한 KPI 칩 (만족 · 월 손익) ---- */
+  .kpi-chip.clickable { cursor: pointer; border-color: rgba(255, 255, 255, 0.22); transition: background 0.15s, border-color 0.15s, box-shadow 0.15s; }
+  .kpi-chip.clickable:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.5); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08); }
+  .kpi-chip.clickable:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+  .kpi-chip .kpi-caret { font-size: 9px; color: #8ea3c4; margin-left: -1px; }
+  .kpi-chip.emg { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.65); }
+  .kpi-mini-tag {
+    display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 99px;
+    background: #f59e0b; color: #1f2937; font-size: 10px; font-weight: 900; letter-spacing: -0.01em;
+  }
+
+  /* ---- KPI 팝업 (만족 % · 월 손익) ---- */
+  .modal.kpi-modal { max-width: 620px; }
+  .kpi-modal:focus { outline: none; }
+  .kpi-h4 { margin: 13px 0 6px; font-size: 12.5px; font-weight: 800; color: var(--text-main); letter-spacing: -0.01em; }
+  .kpi-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .kpi-table td, .kpi-table th { padding: 6px 8px; border-bottom: 1px solid #edf1f7; vertical-align: top; }
+  .kpi-table td.num, .kpi-table th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .kpi-table .dim { font-size: 11px; }
+  .sat-pos { color: #0b7f76; font-weight: 800; }
+  .sat-neg { color: var(--danger-2); font-weight: 800; }
+  .sat-top { display: flex; gap: 14px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--paper-2); border: 1px solid #e8edf5; }
+  .sat-score { display: flex; flex-direction: column; align-items: center; min-width: 86px; }
+  .sat-num { font-size: 30px; font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .sat-meta { flex: 1; min-width: 0; }
+  .sat-meta-row { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--text-sub); }
+  .kpi-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  /* 비상경영 pill 토글 */
+  .emg-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 6px; border-radius: 999px;
+    background: linear-gradient(180deg, #f8fafc 0%, #eef2f8 100%); border: 1px solid var(--border-strong);
+    box-shadow: inset 0 1px 2px rgba(11, 18, 32, 0.05);
+  }
+  .emg-seg {
+    height: 34px; padding: 0 18px; border-radius: 999px; border: 1px solid transparent; background: transparent;
+    color: var(--text-sub); font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; letter-spacing: -0.01em;
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  }
+  .emg-seg:hover { background: #e2e8f0; color: var(--text-main); }
+  .emg-seg.on { background: #1e293b; color: #fff; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.28); }
+  .emg-seg.emg.on { background: linear-gradient(180deg, #d97706 0%, #b45309 100%); color: #fff; box-shadow: 0 2px 8px rgba(180, 83, 9, 0.35); }
+  .emg-div { color: var(--text-dim); font-weight: 800; }
+  .emg-note { margin: 8px 0 10px; padding: 8px 10px; border-radius: 11px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 11.5px; color: var(--text-sub); line-height: 1.55; }
+  .emg-note.on { background: #fffbeb; border-color: #fcd34d; color: #78350f; }
+  .fin-compare { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fff; }
+  .fin-compare .kpi-table th { background: var(--paper-2); }
+  .fin-save-line { padding: 8px 10px; background: #f0fdf4; border-top: 1px solid #bbf7d0; font-size: 12px; color: #14532d; line-height: 1.5; }
+  .fin-net { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; font-size: 12px; flex-wrap: wrap; }
+  .fin-net.pos { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+  .fin-net.neg { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+  .fin-net strong { font-size: 18px; font-weight: 900; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .fin-naming-sum { margin-bottom: 5px; font-size: 12px; color: var(--text-sub); }
+  .fin-naming .kpi-table td { padding: 5px 8px; }
+
+  /* ---- 시설·연구 (시스템 투자) 카드 ---- */
+  .fac-card { border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px; background: #fff; margin-bottom: 9px; box-shadow: var(--shadow-xs); }
+  .fac-head { display: flex; align-items: flex-start; gap: 8px; }
+  .fac-icon { flex-shrink: 0; width: 32px; height: 32px; border-radius: 10px; background: var(--paper-2); border: 1px solid #e8edf5; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; }
+  .fac-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .fac-titles strong { font-size: 12.5px; font-weight: 800; color: var(--text-main); line-height: 1.3; letter-spacing: -0.01em; }
+  .fac-desc { font-size: 10.5px; color: var(--text-dim); line-height: 1.4; }
+  .fac-badge { flex-shrink: 0; display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 99px; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+  .fac-badge.none { background: #eef2f8; color: #52627c; }
+  .fac-badge.ing { background: var(--warn-soft); color: #b45309; }
+  .fac-badge.done { background: var(--positive-soft); color: #0b7f76; }
+  .fac-effect { margin-top: 6px; font-size: 11px; color: var(--text-sub); line-height: 1.5; }
+  .fac-progress { margin-top: 7px; }
+  .fac-prog-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px; }
+  .fac-days { font-size: 11px; font-weight: 800; color: #92400e; font-variant-numeric: tabular-nums; }
+  .fac-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .fac-cost { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+  .fac-cost strong { font-size: 13px; font-weight: 900; color: var(--text-main); font-variant-numeric: tabular-nums; }
+  .fac-cost-sub { font-size: 10px; color: var(--text-dim); }
+  .fac-cbtc-row { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #e8edf5; border-radius: 10px; background: #fff; margin-bottom: 5px; font-size: 12px; flex-wrap: wrap; }
+  .fac-cbtc-name { font-weight: 800; color: var(--text-main); }
+  .fac-cbtc-row .btn { margin-left: auto; }
+
+  /* ---- 6단계 따라 누르기 가이드 (비차단 스포트라이트) ---- */
+  #walkthrough { position: fixed; inset: 0; z-index: 95; pointer-events: none; display: none; }
+  #walkthrough.show { display: block; }
+  #wt-spot {
+    position: fixed; display: none; pointer-events: none; border-radius: 14px;
+    box-shadow: 0 0 0 3px #2f6bff, 0 0 0 7px rgba(47, 107, 255, 0.30), 0 0 0 9999px rgba(8, 14, 28, 0.30);
+    transition: left 0.16s ease, top 0.16s ease, width 0.16s ease, height 0.16s ease;
+  }
+  #wt-card {
+    position: fixed; left: 0; top: 0; pointer-events: auto; z-index: 96;
+    width: min(370px, calc(100vw - 16px)); max-width: calc(100vw - 12px); max-height: calc(100vh - 16px); overflow-y: auto; overflow-x: hidden;
+    overflow-wrap: anywhere;
+    background: #ffffff; border: 1px solid var(--border-strong); border-radius: 16px;
+    box-shadow: 0 22px 60px rgba(8, 14, 28, 0.38), 0 2px 8px rgba(8, 14, 28, 0.18);
+    padding: 11px 12px 10px; font-size: 12px; color: var(--text-sub); line-height: 1.5;
+  }
+  .wt-head { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+  .wt-badge { flex-shrink: 0; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 99px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .wt-title { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 800; color: var(--text-main); line-height: 1.3; letter-spacing: -0.01em; }
+  .wt-skip { flex-shrink: 0; height: 26px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--paper-2); color: var(--text-sub); font-size: 11px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .wt-skip:hover { background: #e8edf5; color: var(--text-main); }
+  #wt-congrats { display: none; margin: 0 0 7px; padding: 7px 9px; border-radius: 10px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 11.5px; font-weight: 700; line-height: 1.45; }
+  .wt-body { display: flex; flex-direction: column; gap: 5px; }
+  .wt-sec { font-size: 11.5px; line-height: 1.52; color: #334155; }
+  .wt-sec strong { color: var(--text-main); }
+  .wt-tag { display: inline-flex; align-items: center; height: 17px; padding: 0 6px; margin-right: 4px; border-radius: 6px; background: var(--paper-2); border: 1px solid #e2e8f0; color: #475569; font-size: 10px; font-weight: 800; white-space: nowrap; vertical-align: 1px; }
+  .wt-tag.do { background: var(--accent-soft); border-color: #bfd4ff; color: var(--accent-2); }
+  .wt-sec.wt-do { padding: 6px 8px; border-radius: 9px; background: #f5f8ff; border: 1px solid #dbe6ff; }
+  .wt-tip { margin-top: 2px; padding: 5px 8px; border-radius: 8px; background: #fffbeb; border: 1px solid #fde68a; color: #78350f; font-size: 10.5px; line-height: 1.45; }
+  .wt-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; }
+  .wt-foot .btn { height: 32px; padding: 0 12px; font-size: 12px; font-weight: 800; border-radius: 9px; }
+  .wt-foot .btn:disabled { opacity: 0.4; }
+  @media (max-width: 600px) {
+    #wt-card { width: calc(100vw - 12px); padding: 9px 10px 8px; }
+    .wt-sec { font-size: 11px; line-height: 1.48; }
+    .wt-title { font-size: 12px; }
+  }
+  .tut-guide-btn { background: linear-gradient(180deg, #0e9f8a 0%, #0b7f76 100%); border-color: #0b7f76; color: #fff; font-weight: 800; box-shadow: 0 4px 12px rgba(14, 159, 138, 0.3); }
+  .tut-guide-btn:hover { background: #0b7f76; border-color: #0b7f76; color: #fff; }
+  @media (max-width: 600px) {
+    .tut-nav #tut-guide-start { flex: 1 1 100%; }
+    /* v3.6.3 폰: 건설 모드에서는 범례를 숨겨 지도 작업 영역 확보 + 도구·보조 독 컴팩트 */
+    #map-wrap.mode-building #map-status-float { display: none !important; }
+    #build-dock .dock-sub { gap: 5px; padding: 5px 6px; }
+    #build-dock .dock-sub .dock-btn { height: 36px; padding: 0 9px; font-size: 11.5px; }
+    #map-tools-float { padding: 7px; gap: 5px; }
+    #map-tools-float .mt-row { gap: 5px; }
+    #map-tools-float .btn { height: 32px; padding: 0 9px; font-size: 11.5px; }
+    #map-tools-float .ctrl-select { height: 32px; font-size: 11.5px; padding: 0 22px 0 8px; }
+    #topbar { padding: 6px 8px; row-gap: 5px; }
+  }
 </style>
 </head>
 <body>
@@ -1037,13 +1263,16 @@
         <span class="label">예산</span>
         <span id="val-budget">-</span>
       </div>
-      <div id="kpi-sat" class="kpi-chip" title="시민 만족도 · 민원 (게임오버 없음 — 하락 시 민원 증가·지자체 보조금 감점)">
+      <div id="kpi-sat" class="kpi-chip clickable" role="button" tabindex="0" aria-haspopup="dialog" title="시민 만족도 · 민원 — 클릭하면 만족도 요인별 실시간 상세 분석이 열립니다 (게임오버 없음 — 하락 시 민원 증가·지자체 보조금 감점)">
         <span class="label">만족</span>
         <span id="val-sat">80%</span>
+        <span class="kpi-caret" aria-hidden="true">▾</span>
       </div>
-      <div id="kpi-profit" class="kpi-chip" title="클릭하여 월간 손익 명세서 열기">
+      <div id="kpi-profit" class="kpi-chip clickable" role="button" tabindex="0" aria-haspopup="dialog" title="클릭하여 월간 손익 명세 · 일반경영 | 비상경영 비교 · 유상 역명병기 현황 열기">
         <span class="label">월 손익</span>
         <span id="val-profit">-</span>
+        <span id="kpi-profit-tag" class="kpi-mini-tag" style="display:none;">비상</span>
+        <span class="kpi-caret" aria-hidden="true">▾</span>
       </div>
     </div>
 
@@ -1083,6 +1312,7 @@
             <option value="senior">동 지표: 고령인구비율</option>
             <option value="bus">동 지표: 버스정류장수</option>
           </select>
+          <button id="btn-toggle-feas" class="btn sm tg active" title="예타(예비타당성조사) 심사 ON/OFF (기본 ON): 새 노선은 계획(비용 미차감 · 점선)으로 설계 → 노선 카드 [📋 예타 신청] → 통과·면제 시 일괄 착공 → 완공(개통) 순서로 진행합니다. 통과·면제한 노선의 소규모 연장은 바로 착공">예타 심사 ON</button>
           <button id="btn-tools-more" class="btn sm" title="보기 도구 더보기 펼치기/접기">보기 도구 접기 ▴</button>
         </div>
         <div class="mt-row mt-extra" id="map-tools-extra">
@@ -1143,6 +1373,7 @@
           </div>
         </div>
         <div class="float-pill muted" id="hint-pill">
+          <button type="button" id="btn-tip-close" class="tip-close" aria-label="팁 숨기기" title="팁 숨기기 (상단 [? 도움말]로 다시 볼 수 있습니다)">×</button>
           <strong>팁:</strong> 노선 카드를 클릭한 뒤 지도를 탭하면 <strong>미리보기 → [건설 확정]</strong>(같은 곳 다시 탭도 확정). 예타 심사 ON이면 역은 먼저 <strong>계획(점선 · 비용 미차감)</strong>으로 추가되고, 노선 카드 <strong>[📋 예타 신청]</strong>으로 노선 전체를 심사한 뒤 착공·완공합니다. 역을 클릭하면 <strong>급행 정차 ON/OFF</strong> 팝오버가 열립니다.
         </div>
       </div>
@@ -1159,9 +1390,14 @@
           <button type="button" class="dock-btn" id="btn-lift-pen" title="현재 역에서 연결을 끊고 다른 역에서 새로 시작 (Esc)">펜 떼기</button>
         </div>
         <div class="dock-main">
-          <button type="button" class="dock-btn" data-tool="select" id="btn-dock-select" title="선택 / 지도 이동 (건설 모드 종료)">선택·이동</button>
-          <button type="button" class="dock-btn" data-tool="build" id="btn-dock-build" title="노선 건설 — 지도를 탭해 역을 차례로 연결합니다 (계획선 · 예타)">🚧 노선 건설</button>
-          <button type="button" id="btn-toggle-feas" title="예타(예비타당성조사) 심사 ON/OFF (기본 ON): 새 노선은 계획(비용 미차감 · 점선)으로 설계 → 노선 카드 [📋 예타 신청] → 통과·면제 시 일괄 착공 → 완공(개통) 순서로 진행합니다. 통과·면제한 노선의 소규모 연장은 바로 착공">예타 심사 ON</button>
+          <button type="button" class="dock-tile" data-tool="select" id="btn-dock-select" title="선택 / 지도 이동 (건설 모드 종료)">
+            <svg class="dock-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.4l14.6 7.3-6.3 1.6-2.6 6.3L5 3.4z" fill="currentColor"/><path d="M13.7 12.6l4.7 4.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            <span class="dock-tile-lbl">선택·이동</span>
+          </button>
+          <button type="button" class="dock-tile primary" data-tool="build" id="btn-dock-build" title="노선 건설 — 지도를 탭해 역을 차례로 연결합니다 (계획선 · 예타). 드래그하면 지도 이동">
+            <svg class="dock-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.2c3.3-6.2 6.4-9.3 10.8-9.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.5 3.4"/><circle cx="5.2" cy="18.6" r="2.7" fill="currentColor"/><circle cx="17.6" cy="8.6" r="2.9" fill="currentColor"/><path d="M17.6 3.9v1.2M17.6 12.1v1.2M13.1 8.6h1.2M20.9 8.6h1.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            <span class="dock-tile-lbl">노선 건설</span>
+          </button>
         </div>
       </div>
 
@@ -1189,6 +1425,7 @@
         <button class="tab-btn active" data-tab="design">노선·설계</button>
         <button class="tab-btn" data-tab="depot">차량기지</button>
         <button class="tab-btn" data-tab="finance">운행·재무</button>
+        <button class="tab-btn" data-tab="facility">시설·연구</button>
         <button class="tab-btn" data-tab="hazard">기상·장애</button>
         <button class="tab-btn" data-tab="data">데이터·근거</button>
       </div>
@@ -1419,18 +1656,6 @@
           </div>
         </div>
 
-        <!-- v3.6.2: 태그리스(Tagless) 개찰구 — 비접촉 통과 결제 (시나리오 가정값) -->
-        <div class="sec" id="tagless-sec">
-          <div class="sec-title"><span class="st-left">태그리스(Tagless) 개찰구</span><span class="tag amber">시나리오 가정값</span></div>
-          <div class="card fg-card">
-            <div class="fg-tagless-row">
-              <span class="lbl" style="font-size:12px;color:var(--text-sub);font-weight:700;line-height:1.3;">비접촉 통과 결제 <span class="fg-sub">서울 9호선(25역)·인천 1~2호선 실제 도입 사례 참고</span></span>
-              <button type="button" id="btn-toggle-tagless" class="switch-btn" title="태그리스 개찰구 도입/철회 — 도입 시 1회 설비비(기본 ₩8억 또는 ₩3억 + 개통 역×₩2천만) · 시민 만족도 +2.5%p · 환승·개찰 혼잡 지표 −6%">태그리스 OFF</button>
-            </div>
-            <div class="fg-note" id="tagless-note"></div>
-          </div>
-        </div>
-
         <div class="sec" id="fare-elasticity-sec">
           <div class="sec-title"><span class="st-left">요금 탄력성 (운임별 수요 증감)</span><span class="tag amber">시나리오 가정값 · 수정 가능</span></div>
           <div class="card">
@@ -1477,6 +1702,20 @@
           <div class="card" id="issue-box" style="margin-bottom:7px;"></div>
           <div class="card" id="fin-summary-card"></div>
           <div id="fin-check-badge" class="tag green" style="width:100%;justify-content:center;padding:5px;">노선별 운영비 합계 = 전체 노선 운영비 검증 완료</div>
+        </div>
+      </div>
+
+      <!-- TAB 4: FACILITY & RESEARCH (v3.6.3) -->
+      <div id="tab-facility" class="tab-content">
+        <div class="sec">
+          <div class="sec-title"><span class="st-left">시스템 투자 <span class="v3-tag">v3.6.3</span></span><span class="tag amber">시나리오 가정값</span></div>
+          <p class="dim" style="margin:0 0 8px;line-height:1.55;">개통 역 <strong id="fac-open-cnt">0</strong>개 기준 · 1회 투자비 차감 후 <strong>설치 기간(일)</strong>이 1×/3× 시뮬레이션 일수에 따라 자동 진행됩니다. 설치 중 <strong>[⚡ 즉시 완료]</strong>로 단축할 수 있습니다. <strong>태그리스 · CBTC</strong>는 기존 기능을 이 탭으로 옮겨 같은 상태(params.tagless · 노선.sigCbtc)를 공유합니다.</p>
+          <div id="facility-list"></div>
+        </div>
+        <div class="sec">
+          <div class="sec-title"><span class="st-left">노선별 CBTC 신호체계 현황</span><span class="tag blue">최소 배차 1.4분</span></div>
+          <div id="fac-cbtc-lines" class="muted">노선을 건설하면 노선별 CBTC 적용 현황이 표시됩니다.</div>
+          <p class="dim" style="margin:6px 0 0;line-height:1.5;">※ 노선 카드의 CBTC 토글과 같은 상태(line.sigCbtc)를 공유합니다 — 어느 쪽에서 켜고 꺼도 즉시 동기화됩니다.</p>
         </div>
       </div>
 
@@ -1685,13 +1924,13 @@
       </section>
 
       <section class="tut-step" data-tut-step="3">
-        <p class="tut-lead">노선은 <strong>계획 → 예타 → 착공 → 운행</strong> 순서로 만들고, 건설 도구는 지도 <strong>하단 중앙 도구 바</strong>에 있습니다.</p>
+        <p class="tut-lead">노선은 <strong>계획 → 예타 → 착공 → 운행</strong> 순서로 만들고, 건설 도구는 지도 <strong>왼쪽 아래 아이콘 타일</strong>([선택·이동] · [노선 건설])에 있습니다. 튜토리얼 아래 <strong>[따라 해 보기 ▶]</strong>를 누르면 실제 버튼을 따라 누르며 6단계로 익힐 수 있습니다.</p>
         <div class="tut-block">
           <div class="tut-block-t">연결 순서</div>
           <ol class="tut-flow">
-            <li><span class="tut-num">1</span><div><strong>[노선·설계] 탭 → <span class="tut-key">+ 노선 추가하고 건설 시작</span></strong> — 하단 도구 바의 큰 <span class="tut-key">🚧 노선 건설</span> 버튼이 켜지고 지도에 파란 테두리(건설 모드)가 표시됩니다.</div></li>
+            <li><span class="tut-num">1</span><div><strong>[노선·설계] 탭 → <span class="tut-key">+ 노선 추가하고 건설 시작</span></strong> — 왼쪽 아래 도구 타일의 큰 <span class="tut-key">노선 건설</span> 타일이 켜지고 지도에 파란 테두리(건설 모드)가 표시됩니다.</div></li>
             <li><span class="tut-num">2</span><div><strong>역을 차례로 탭해 계획선(점선) 잇기</strong> — 이미 있는 역을 누르면 연결, 빈 곳을 누르면 새 역이 계획됩니다.</div></li>
-            <li><span class="tut-num">3</span><div><strong>다른 곳에서 새로 시작할 땐 <span class="tut-key">펜 떼기</span></strong>(하단 보조 도구) 또는 기준 역을 다시 탭하거나 <span class="tut-key">Esc</span>.</div></li>
+            <li><span class="tut-num">3</span><div><strong>다른 곳에서 새로 시작할 땐 <span class="tut-key">펜 떼기</span></strong>(왼쪽 아래 보조 도구) 또는 기준 역을 다시 탭하거나 <span class="tut-key">Esc</span>. 건설 모드에서도 <strong>드래그 = 지도 이동 · 짧은 탭 = 역 추가</strong>입니다.</div></li>
             <li><span class="tut-num">4</span><div><strong>노선 카드 <span class="tut-key">📋 예타 신청</span></strong> — 기재부·KDI 심사 10~15일 (<span class="tut-key">⚡ 즉시 결과 보기</span>로 건너뛰기) → 통과·보조금 확인 후 <strong>일괄 착공</strong>.</div></li>
             <li><span class="tut-num">5</span><div><strong>상단 배속(1× / 3×) 켜기</strong> — <span class="tut-key">❚❚</span>(일시정지)면 시간이 멈춰 공사·열차가 움직이지 않습니다.</div></li>
           </ol>
@@ -1704,14 +1943,14 @@
             <li><strong>공영(서울교통공사형) vs 민자(BTO)</strong> — 민자는 초기 부담 50%↓ 대신 월 운임 수익 30%를 민간 투자자가 가져갑니다.</li>
             <li><strong>일반 / GTX / 공항철도 / 신분당선</strong> — 노선마다 별도 운임을 적용합니다.</li>
             <li><strong>연속 건설 ON/OFF</strong> — ON이면 미리보기 없이 탭할 때마다 바로 계획에 추가됩니다.</li>
-            <li><strong>하단 보조 도구</strong> — <span class="tut-key">중간 역 삽입</span>·<span class="tut-key">지선 분기</span>·<span class="tut-key">역 삭제</span>·<span class="tut-key">차량기지</span>·<span class="tut-key">역 이동 잠금</span>·<span class="tut-key">펜 떼기</span> (건설 모드일 때만 펼쳐지고 <span class="tut-key">완료</span>·Esc로 닫힙니다).</li>
+            <li><strong>왼쪽 아래 보조 도구</strong> — <span class="tut-key">중간 역 삽입</span>·<span class="tut-key">지선 분기</span>·<span class="tut-key">역 삭제</span>·<span class="tut-key">차량기지</span>·<span class="tut-key">역 이동 잠금</span>·<span class="tut-key">펜 떼기</span> (건설 모드일 때만 펼쳐지고 <span class="tut-key">완료</span>·Esc로 닫힙니다).</li>
           </ul>
         </div>
         <div class="tut-gov">
           <strong>누가 결정하나</strong> — 기본 계획·건설: <b>서울시(도기본)·국토부(대광위)</b> / 예타: <b>기재부·KDI</b> / 운영(편성·배차·기지): <b>운영기관(서울교통공사 등)</b> / 무임승차 개편: <b>국회(노인복지법 제26조 개정)</b><br/>
           <span style="color:#92400e;">※ 예타·국회 무임승차 법 개정·기후동행패스 등 한국 제도·정책 규칙은 한국 시나리오 기준이며, 해외 도시에도 단순화해 동일 적용됩니다.</span>
         </div>
-        <p class="tut-note">지도 이동은 드래그·핀치/휠, <span class="tut-key">전체 보기</span>로 화면 맞춤. <span class="tut-key">빈 지도</span>를 4.5초 안에 두 번 누르면 초기화됩니다. 다시 볼 때는 상단 <span class="tut-key">? 도움말</span>.</p>
+        <p class="tut-note">지도 이동은 드래그·핀치/휠(건설 모드에서도 항상 동작), <span class="tut-key">전체 보기</span>로 화면 맞춤. <span class="tut-key">빈 지도</span>를 4.5초 안에 두 번 누르면 초기화됩니다. 다시 볼 때는 상단 <span class="tut-key">? 도움말</span>.</p>
       </section>
     </div>
     <div class="modal-foot tut-foot">
@@ -1719,11 +1958,60 @@
         <input type="checkbox" id="tut-dont-show" /> 다시 보지 않기
       </label>
       <div class="tut-nav">
+        <button type="button" class="btn sm tut-guide-btn" id="tut-guide-start" title="화면의 실제 버튼을 따라 누르며 6단계로 배워 봅니다 (언제든 건너뛰기 · Esc)">따라 해 보기 ▶</button>
         <button type="button" class="btn sm" id="tut-skip">건너뛰기</button>
         <button type="button" class="btn sm" id="tut-prev">이전</button>
         <button type="button" class="btn primary sm" id="tut-next">다음</button>
         <button type="button" class="btn primary sm" id="tut-start" style="display:none;">시작하기</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- v3.6.3: 만족 % KPI 팝업 -->
+<div id="modal-kpi-sat" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="kpi-sat-title">
+  <div class="modal kpi-modal" tabindex="-1">
+    <div class="modal-head">
+      <h3 id="kpi-sat-title">만족 % — 시민 만족도 요인별 상세 분석</h3>
+      <button class="btn sm" data-close="modal-kpi-sat">닫기</button>
+    </div>
+    <div class="modal-body" id="kpi-sat-body"></div>
+    <div class="modal-foot">
+      <span class="dim" style="margin-right:auto;align-self:center;">실시간 시뮬레이션 값 · 게임오버 없음</span>
+      <button class="btn primary sm" data-close="modal-kpi-sat">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- v3.6.3: 월 손익 KPI 팝업 (일반경영 | 비상경영 비교) -->
+<div id="modal-kpi-fin" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="kpi-fin-title">
+  <div class="modal kpi-modal" tabindex="-1">
+    <div class="modal-head">
+      <h3 id="kpi-fin-title">월 손익 · 경영 전략 (일반경영 | 비상경영)</h3>
+      <button class="btn sm" data-close="modal-kpi-fin">닫기</button>
+    </div>
+    <div class="modal-body" id="kpi-fin-body"></div>
+    <div class="modal-foot">
+      <span class="dim" style="margin-right:auto;align-self:center;">단일 재무 엔진(computeFinancials) 기준</span>
+      <button class="btn primary sm" data-close="modal-kpi-fin">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- v3.6.3: 따라 누르기 가이드 (6단계 인터랙티브 스포트라이트 · 비차단) -->
+<div id="walkthrough" aria-hidden="true">
+  <div id="wt-spot" aria-hidden="true"></div>
+  <div id="wt-card" role="dialog" aria-modal="false" aria-label="따라 누르기 가이드">
+    <div class="wt-head">
+      <span class="wt-badge" id="wt-step-badge">1 / 6</span>
+      <strong class="wt-title" id="wt-title">따라 누르기 가이드</strong>
+      <button type="button" class="wt-skip" id="wt-skip" title="가이드를 즉시 닫습니다 (Esc)">건너뛰기</button>
+    </div>
+    <div id="wt-congrats"></div>
+    <div class="wt-body" id="wt-body"></div>
+    <div class="wt-foot">
+      <button type="button" class="btn sm" id="wt-prev">‹ 이전</button>
+      <button type="button" class="btn sm primary" id="wt-next">다음 ›</button>
     </div>
   </div>
 </div>
@@ -2910,35 +3198,96 @@ function getSatisfactionPenaltyPct(city) {
   if (sat < 55) return 10;
   return 0;
 }
-function evaluateDailySatisfaction(city) {
+/* v3.6.3: 만족도 일변화 요인을 단일 함수로 분해 — evaluateDailySatisfaction 과 [만족 %] KPI 팝업이
+   같은 계산(computeSatisfactionDrivers)을 공유하므로 팝업 숫자와 실제 시뮬레이션이 항상 일치한다. */
+function computeSatisfactionDrivers(city) {
   const hasOp = city.lines.some(l => l.stops.length >= 2 && Math.max(...PERIOD_KEYS.map(k => (l.trainsByPeriod?.[k] || 0))) > 0);
-  if (!hasOp) { city.satTrend = 0; return; }
+  const items = [];
+  let newComplaints = 0;
+  if (!hasOp) return { hasOp: false, items, deltaRaw: 0, satTrend: 0, newComplaints: 0 };
+  const params = city.params || {};
+  const fac = city.facilities || {};
   const peak = city.peakCrowdingSegment?.ratio || 0;
   let fullSegs = 0;
   for (const l of city.lines) fullSegs += l.fullSegCount || 0;
-  let delta = 0.35;
-  let newComplaints = 0;
-  if (peak > 1.0) { const over = Math.min(1.2, peak - 1.0); delta -= Math.min(5.5, over * 14); newComplaints += Math.ceil(over * 60); }
-  else if (peak < 0.8) delta += 0.25;
-  if (fullSegs > 0) { delta -= Math.min(2.5, fullSegs * 0.35); newComplaints += fullSegs * 2; }
+
+  items.push({ key: 'base', label: '기본 추세', delta: SAT_BASE_DAILY, note: '운행 유지 기본 일변화' });
+  if (peak > 1.0) {
+    const over = Math.min(1.2, peak - 1.0);
+    items.push({ key: 'congestion', label: '피크 혼잡 감점', delta: -Math.min(5.5, over * 14), note: `최대 혼잡 ${Math.round(peak * 100)}% (만석 100% 초과분 ×14)` });
+    newComplaints += Math.ceil(over * 60);
+  } else if (peak < 0.8) {
+    items.push({ key: 'comfort', label: '쾌적 운행 보너스', delta: 0.25, note: `최대 혼잡 ${Math.round(peak * 100)}% (80% 미만)` });
+  }
+  if (fullSegs > 0) {
+    items.push({ key: 'congestion', label: '만석 구간 감점', delta: -Math.min(2.5, fullSegs * 0.35), note: `만석 구간 ${fullSegs}개 ×0.35` });
+    newComplaints += fullSegs * 2;
+  }
   const stopAllInc = city.incidents.filter(i => i.stopAll && i.scope === 'global').length;
+  if (stopAllInc > 0) {
+    items.push({ key: 'incident', label: '전체 중단 장애·재해', delta: -Math.min(4, stopAllInc * 2), note: `전체 중단 ${stopAllInc}건 ×2` });
+    newComplaints += stopAllInc * 12;
+  }
   const cutInc = city.lines.filter(l => l.cutInfo).length;
-  if (stopAllInc > 0) { delta -= Math.min(4, stopAllInc * 2); newComplaints += stopAllInc * 12; }
-  if (cutInc > 0) { delta -= Math.min(2, cutInc * 0.8); newComplaints += cutInc * 5; }
-  if (getOverhaulActiveCount(city) > 0) delta -= 0.15;
+  if (cutInc > 0) {
+    items.push({ key: 'incident', label: '구간 단절 지연', delta: -Math.min(2, cutInc * 0.8), note: `단절 노선 ${cutInc}개 ×0.8` });
+    newComplaints += cutInc * 5;
+  }
+  const overhaulCnt = getOverhaulActiveCount(city);
+  if (overhaulCnt > 0) {
+    items.push({ key: 'incident', label: '전동차 중정비 감차', delta: -0.15, note: `중정비 점검 중 ${overhaulCnt}편성` });
+  }
   // v3.6.2: 노약자 요금 비율(>0) — 무임 혜택 축소 반발이 매일 누적 (시나리오 가정값)
-  const seniorPctDaily = clamp(Number((city.params || {}).seniorFarePct ?? 0), 0, 100);
+  const seniorPctDaily = clamp(Number(params.seniorFarePct ?? 0), 0, 100);
   if (seniorPctDaily > 0) {
-    delta -= Math.min(3, (seniorPctDaily / 100) * 1.5);
+    items.push({ key: 'fare', label: '노약자 요금 정책', delta: -Math.min(3, (seniorPctDaily / 100) * 1.5), note: `노약자 요금 비율 ${seniorPctDaily}% — 무임 혜택 축소 반발` });
     newComplaints += Math.round((seniorPctDaily / 100) * 12);
   }
   // v3.4: 환승통로 혼잡 100%↑ 역 — 주의 · 만족도 소폭 감점
   const xferOver = city.stations.filter(s => s.isTransfer && (s.xferCong || 0) >= 1).length;
-  if (xferOver > 0) { delta -= Math.min(2.5, xferOver * 0.35); newComplaints += xferOver * 3; }
-  if (delta > 0) delta = Math.min(delta, 1.2 * Math.max(0.3, (100 - (city.satisfaction ?? SAT_START)) / 25));
-  city.satTrend = Math.round(delta * 10) / 10;
-  city.satisfaction = clamp((city.satisfaction ?? SAT_START) + delta, 0, 100);
-  city.complaints = Math.max(0, (city.complaints || 0) * 0.96 + newComplaints);
+  if (xferOver > 0) {
+    items.push({ key: 'xfer', label: '환승통로 혼잡 감점', delta: -Math.min(2.5, xferOver * 0.35), note: `환승통로 100%↑ 역 ${xferOver}곳 ×0.35` });
+    newComplaints += xferOver * 3;
+  }
+  // v3.6.3: 태그리스 개찰구 운영 유지 효과
+  if (params.tagless) {
+    items.push({ key: 'tagless', label: '태그리스 개찰구 운영', delta: TAGLESS_DAILY_SAT, note: '비접촉 통과 — 개찰·환승 혼잡 완화 유지 효과' });
+  }
+  // v3.6.3: 시설·연구 업그레이드 (설치 완료 = 가동 중일 때만 반영)
+  if (fac.psd) items.push({ key: 'facility', label: '시설·연구 — 스크린도어(PSD)', delta: 0.15, note: '안전 설비 유지 — 사고·장애 위험 감소' });
+  if (fac.dto) { items.push({ key: 'facility', label: '시설·연구 — 무인운전(DTO)', delta: -0.05, note: '무인운전 — 인력·노무 협의 여파' }); newComplaints += 0.3; }
+  if (fac.elevator) items.push({ key: 'facility', label: '시설·연구 — 교통약자 엘리베이터(1역사 1동선)', delta: 0.15, note: '고령·교통약자 접근성 개선' });
+  if (fac.toilet) { items.push({ key: 'facility', label: '시설·연구 — 화장실·노후시설 리모델링', delta: 0.10, note: '역사 편의시설 개선' }); newComplaints -= 1; }
+  if (fac.signage) { items.push({ key: 'facility', label: '시설·연구 — 안내·환승 표지판 개선', delta: 0.05, note: '환승 동선 안내 개선' }); newComplaints -= 0.5; }
+  // v3.6.3: 취약구 연계 역 보너스
+  const vulnCnt = city.stations.filter(s => s.vulnLabel).length;
+  if (vulnCnt > 0) {
+    items.push({ key: 'vuln', label: '취약구 연계 역 보너스', delta: Math.min(0.3, vulnCnt * 0.1), note: `취약구 연계 역 ${vulnCnt}개 ×0.1 (최대 +0.3)` });
+  }
+  // v3.6.3: 비상경영 (운영비 −12% 대신 일 만족도 −0.8%p · 민원 +2건/일)
+  if (params.emergencyMode) {
+    items.push({ key: 'emergency', label: '비상경영', delta: -EMERGENCY_SAT_DAILY, note: '운영비 −12% 대신 매일 만족도 −0.8%p · 민원 +2건/일' });
+    newComplaints += EMERGENCY_COMPLAINT_DAILY;
+  }
+  let delta = 0;
+  for (const it of items) { it.delta = Math.round(it.delta * 100) / 100; delta += it.delta; }
+  delta = Math.round(delta * 100) / 100;
+  if (delta > 0) {
+    const cap = 1.2 * Math.max(0.3, (100 - (city.satisfaction ?? SAT_START)) / 25);
+    if (delta > cap) {
+      const capped = Math.round(cap * 100) / 100;
+      items.push({ key: 'cap', label: '상승 상한 (만족도 100% 접근)', delta: Math.round((capped - delta) * 100) / 100, note: '만족도 100%에 가까울수록 일 상승 폭 축소' });
+      delta = capped;
+    }
+  }
+  return { hasOp: true, items, deltaRaw: delta, satTrend: Math.round(delta * 10) / 10, newComplaints };
+}
+function evaluateDailySatisfaction(city) {
+  const d = computeSatisfactionDrivers(city);
+  if (!d.hasOp) { city.satTrend = 0; return; }
+  city.satTrend = d.satTrend;
+  city.satisfaction = clamp((city.satisfaction ?? SAT_START) + d.deltaRaw, 0, 100);
+  city.complaints = Math.max(0, (city.complaints || 0) * 0.96 + d.newComplaints);
 }
 
 /* ---- 기상재해·정전·신호장애 자동 발생 (예고 → 발생) ---- */
@@ -3167,6 +3516,7 @@ function makeCity(cfg) {
       childSharePct: 5,       // v3.6.2: 시나리오 가정값 — 일 승차 중 어린이 비중(%)
       youthSharePct: 10,      // v3.6.2: 시나리오 가정값 — 일 승차 중 청소년 비중(%)
       tagless: false,         // v3.6.2: 태그리스(Tagless) 개찰구 도입 여부
+      emergencyMode: false,   // v3.6.3: 비상경영 (운영비 −12% · 일 만족도 −0.8%p · 민원 +2건/일)
       subsidyMonthly: Math.round((cfg.operator === 'private' ? 0 : 70000000) * rate),          // v3.2: 3.2억→0.7억/월
       ancillaryPerHubMonthly: Math.round((cfg.operator === 'private' ? 110000000 : 18000000) * rate),   // v3.2: 4.2억→1.1억(민간) / 0.65억→0.18억(공영)
       fareElasticity: -0.30  // 시나리오 가정값 (직접 수정 가능)
@@ -3198,7 +3548,10 @@ function makeCity(cfg) {
     nextStationSeq: 1,
     nextLineSeq: 1,
     nextIncSeq: 1,
-    _cellCache: null
+    _cellCache: null,
+    // v3.6.3: 시설·연구(시스템 투자) 상태 — 설치 완료 플래그 / 설치 진행 상태
+    facilities: {},
+    facilityInstalls: {}
   };
 }
 
@@ -3553,6 +3906,7 @@ const APP = {
   buildAnchorStationId: null,
   branchOriginStationId: null,
   newLineColor: LINE_COLORS[0],
+  tipHidden: false,         // v3.6.3: 팁 카드 × 닫힘 상태 (localStorage subway_sim_v3_6_3_tip_hidden)
   settlementAutoPopup: true,
   lastSettledDay: 1,
   // Camera
@@ -3566,6 +3920,7 @@ const APP = {
   stationMoveLock: true,    // v3.2: 역 드래그 이동 잠금 (기본 ON — 실수로 역이 움직이지 않게)
   draggingStationId: null,
   dragBuildActive: false,
+  pointerDown: null,        // v3.6.3: 현재 포인터 다운 상태 (드래그 팬 vs 짧은 탭 판정)
   cursorScreen: { x:-999, y:-999 },
   cursorLatLon: null,
   hoveredRef: null,
@@ -3590,17 +3945,18 @@ function getLinePresets(cityId) {
 function getFareRange(currency) { return FARE_RANGE[currency] || FARE_RANGE.KRW; }
 
 /* ===== v3.4.1: 노선별 별도 운임 (GTX · 공항철도 직통 · 신분당선 · 직접 입력) ===== */
-// 참고(서울): GTX-A 기본운임 3,200원 · 공항철도 직통열차 성인 13,000원(정상운임 18,500원 — AREX 공식 안내)
+// 참고(서울): GTX-A 기본운임 3,200원 · 공항철도 독립요금(일반열차 영종/인천공항 구간 별도운임) 3,950원 = 시나리오 가정값
+// 공항철도 직통열차 성인 13,000원(정상운임 18,500원 — AREX 공식 안내)은 프리셋이 아닌 '직접 입력'으로 선택
 // 신분당선 별도운임(+1,000원)은 시나리오 가정값. 해외 도시는 통화별 비례 환산값.
 const LINE_FARE_DEFAULTS = {
   gtx:         { KRW: 3200,  JPY: 480,  TWD: 55  },
-  arex:        { KRW: 13000, JPY: 1430, TWD: 310 },
+  arex:        { KRW: 3950,  JPY: 430,  TWD: 95  },   // v3.6.3: 공항철도 독립요금 (일반 · 영종/인천공항 구간 별도 · 시나리오 가정값)
   shinbundang: { KRW: 1000,  JPY: 110,  TWD: 24  }   // 도시 기본운임에 더하는 별도운임
 };
 const LINE_FARE_PRESET_INFO = {
   default:     { label: '도시 기본', short: '일반·도시 기본', tagCls: '',       desc: '일반 지하철 — 도시 기본 운임(요금 탄력성 슬라이더 연동)' },
   gtx:         { label: 'GTX', short: 'GTX', tagCls: 'violet', desc: 'GTX/광역급행 — 서울 GTX-A 기본운임 3,200원 참고 (시나리오 가정값)' },
-  arex:        { label: '공항철도 직통', short: '공항철도 직통', tagCls: 'blue', desc: '공항철도 직통열차 — 공식 성인운임 13,000원(정상운임 18,500원) 참고' },
+  arex:        { label: '공항철도 독립요금', short: '공항철도 독립', tagCls: 'blue', desc: '공항철도 독립요금(일반) — 영종·인천공항 구간 별도운임 3,950원 (시나리오 가정값) · 직통열차 13,000원은 직접 입력으로 선택' },
   shinbundang: { label: '신분당선 별도', short: '신분당선', tagCls: 'amber', desc: '신분당선 — 도시 기본운임 + 별도운임 1,000원 (시나리오 가정값)' },
   custom:      { label: '직접 입력', short: '직접 입력', tagCls: '', desc: '직접 입력한 노선 운임' }
 };
@@ -3656,7 +4012,7 @@ function applyLineFarePreset(lineId, preset) {
   normalizeLineTrains(l);
   recomputeNetworkMetrics(); refreshUI();
   const sm = getLineFareSummary(city, l);
-  toast(`${l.name} 노선 운임 → ${sm.label}${preset === 'arex' ? ' · 공항철도 직통 공식 성인운임 13,000원 참고' : preset === 'gtx' ? ' · 서울 GTX-A 기본운임 3,200원 참고' : ''}`);
+  toast(`${l.name} 노선 운임 → ${sm.label}${preset === 'arex' ? ' · 공항철도 독립요금(일반열차 영종/인천공항 구간 별도) 시나리오 가정값 — 직통열차 13,000원은 직접 입력' : preset === 'gtx' ? ' · 서울 GTX-A 기본운임 3,200원 참고' : ''}`);
 }
 function setLineCustomFare(lineId, value) {
   const city = curCity();
@@ -4279,7 +4635,9 @@ function getTransferCorridorInfo(city, s) {
   const flow = total * (lIds.length >= 3 ? 0.75 : 0.6);   // 환승통로 유동 비율(가정값)
   // v3.6.2: 태그리스(Tagless) 개찰구 ON — 비접촉 통과 결제로 개찰·환승 혼잡 지표 −6%
   const taglessRelief = (city && city.params && city.params.tagless) ? 0.06 : 0;
-  const flowEff = flow * (1 - taglessRelief);
+  // v3.6.3: 안내·환승 표지판 개선 — 환승 동선 혼잡 −3%
+  const signRelief = (city && city.facilities && city.facilities.signage) ? SIGN_RELIEF : 0;
+  const flowEff = flow * (1 - taglessRelief - signRelief);
   const cap = TRANSFER_CORRIDOR_CAP * (lIds.length >= 3 ? 1.5 : 1.0);
   return { ratio: flowEff / cap, flow: Math.round(flowEff), cap: Math.round(cap), lines: lIds.length };
 }
@@ -5460,7 +5818,7 @@ function getFareGroupModel(city) {
   return { avgSenior, freeRidePct, effectiveFreePct, seniorShare, childShare, youthShare, adultShare, childFarePct, youthFarePct, seniorFarePct, blendedMul };
 }
 
-function computeFinancials(city) {
+function computeFinancials(city, forceEmg) {
   city = city || curCity();
   const rate = CURRENCY[city.currency].rateFromKRW;
   const lineRows = [];
@@ -5471,6 +5829,12 @@ function computeFinancials(city) {
   // v3.6.2: 어린이·청소년·노약자 요금 비율 블렌딩 배율 (grossFare에 직접 반영 · freeRidePct와 이중 차감 없음)
   const fareGroup = getFareGroupModel(city);
   const blendMul = fareGroup.blendedMul;
+  // v3.6.3: 비상경영(운영비 −12%) · 무인운전(DTO: 열차 운행비 −6%) · 스크린도어(PSD: 장애 복구비 −15%)
+  const emgOn = forceEmg !== undefined ? !!forceEmg : !!(city.params && city.params.emergencyMode);
+  const emgOpexMul = emgOn ? (1 - EMERGENCY_OPEX_CUT) : 1;
+  const dtoOn = !!(city.facilities && city.facilities.dto);
+  const dtoOpexMul = dtoOn ? (1 - DTO_OPEX_CUT) : 1;
+  const psdOn = !!(city.facilities && city.facilities.psd);
 
   for (const line of city.lines) {
     const vm = VEHICLE_MODES[line.mode];
@@ -5482,13 +5846,13 @@ function computeFinancials(city) {
     }).length;
     const km = line.lengthKm || getLineLengthKm(city, line);
     const dailyTrips = line.dailyTrips || 0;
-    const stationOpex = openCount * Math.round(vm.opexPerStationMonthKRW * rate);
+    const stationOpex = Math.round(openCount * Math.round(vm.opexPerStationMonthKRW * rate) * emgOpexMul);
     const dailyKmSum = (line.dailyKmSum != null && line.dailyKmSum > 0) ? line.dailyKmSum : dailyTrips * km;
     const runOpexBase = Math.round(dailyKmSum * line.cars * (vm.opexPerKmCarTripKRW * rate) * 30);
     const si = line.shortTurnInfo;
     // v3: 중간 회차 — 핵심 구간 배차를 전 구간 편성으로 맞추려면 편성이 coreBoost배 필요하므로 그 차이만큼 운행비·전력비 절감
     const shortSaved = (si && si.opexSavedPct > 0) ? Math.round(runOpexBase * si.opexSavedPct) : 0;
-    const runOpex = Math.round(runOpexBase - shortSaved);
+    const runOpex = Math.round((runOpexBase - shortSaved) * emgOpexMul * dtoOpexMul);
     const lineOpex = stationOpex + runOpex;
     sumLineOpex += lineOpex;
     const hasTrains = Math.max(...PERIOD_KEYS.map(k => line.trainsByPeriod[k])) > 0;
@@ -5529,20 +5893,20 @@ function computeFinancials(city) {
     });
   }
 
-  const recoveryCost = Math.round(city.totalIncidentCostMonth || 0);
+  const recoveryCost = Math.round((city.totalIncidentCostMonth || 0) * (psdOn ? (1 - PSD_REPAIR_CUT) : 1));
   const hasService = anyOperating; // 개통 역 2개↑ + 운행 편성 1대↑ 노선이 있을 때만 수익 발생
 
   // v3: 피크전력 기본요금 (시나리오 가정값) · 중정비 비용 (시나리오 가정값)
   const peakPower = getPeakPowerInfo(city);
-  const peakPowerCharge = hasService ? peakPower.monthly : 0;
+  const peakPowerCharge = hasService ? Math.round(peakPower.monthly * emgOpexMul) : 0;
   const maint = ensureMaintState(city);
-  const maintCost = (hasService && maint.enabled) ? Math.round(maint.costMonth || 0) : 0;
+  const maintCost = (hasService && maint.enabled) ? Math.round((maint.costMonth || 0) * emgOpexMul) : 0;
 
   // v3+: 구간 단절(단전 등) 대체 셔틀버스 운영비 (시나리오 가정값)
   const cutLines = city.lines.filter(l => l.cutInfo);
   const shuttleCost = hasService ? cutLines.length * Math.round(SHUTTLE_BUS_COST_KRW * rate) : 0;
   // v3.3: 차량기지 입출고 회송비 (외곽 기지일수록 연결선 km↑ → 회송비↑)
-  const depotHaulCost = hasService ? getDepotHaulTotal(city) : 0;
+  const depotHaulCost = hasService ? Math.round(getDepotHaulTotal(city) * emgOpexMul) : 0;
   // v3.3: 유상 역명병기 부대수익 (역 팝오버에서 역별 체결)
   const namingRevenue = hasService ? (city.stations || []).reduce((a, s) => a + (s.naming && s.naming.feeMonthly ? s.naming.feeMonthly : 0), 0) : 0;
   // EXACT INVARIANT: 노선별 운영비 합계 + 복구비 + 피크전력 기본요금 + 중정비 비용 + 대체 셔틀버스 운영비 + 차량기지 회송비 = 전체 월간 운영비
@@ -5619,6 +5983,10 @@ function computeFinancials(city) {
     fareEvMul,
     totalOpex,
     hasService,
+    emergencyMode: emgOn,
+    emgOpexMul,
+    dtoOn,
+    psdOn,
     interGovShare,
     interGovRows,
     satPenaltyPct,
@@ -5683,15 +6051,19 @@ function getStationHitRadius(kind) {
   const touch = isTouchLikePointer();
   const narrow = Math.min(window.innerWidth, window.innerHeight) <= 820 || window.innerWidth <= 1024;
   switch (kind) {
-    case 'hover': return touch ? 30 : 20;
+    case 'hover': return touch ? 28 : 18;
     case 'depot': return touch ? 28 : 18;
     case 'seg':   return touch ? 28 : 18;
-    case 'snap':  return touch ? 34 : 24;
-    case 'anchor': return touch ? 30 : 22;
-    case 'pending': return touch ? 34 : 24;
-    default:      return touch ? (narrow ? 36 : 32) : 24;   // tap
+    case 'snap':  return touch ? 22 : 14;      // v3.6.3: 마그네틱 스냅 반경 축소 (34/24 → 22/14) — 가까운 역에만 붙음
+    case 'anchor': return touch ? 24 : 16;     // v3.6.3: 앵커 재탭(펜 떼기) 반경도 함께 축소
+    case 'pending': return touch ? 26 : 18;    // v3.6.3: 미리보기 확정 재탭 반경 축소
+    default:      return touch ? (narrow ? 34 : 30) : 24;   // tap — 일반 탭 선택은 편하게 유지
   }
 }
+/* v3.6.3: 참고역 스냅 반경 — 기존 26px 고정에서 20/14px로 축소 (가까이 있을 때만 스냅) */
+function getRefSnapRadius() { return isTouchLikePointer() ? 20 : 14; }
+/* v3.6.3: 건설 모드 드래그(팬) 판정 임계값 — 이보다 적게 움직인 '짧은 탭'만 역 추가/편집 실행 */
+function getDragThresholdPx() { return isTouchLikePointer() ? 8 : 6; }
 function findNearBuiltStation(city, screenX, screenY, pxThreshold = 22) {
   // v3.4.1: 가장 가까운 역을 정확히 선택 · 0.75px 이내 동률이면 개통역 → 환승역 우선
   let best = null, bestD = pxThreshold;
@@ -5807,7 +6179,7 @@ function addOrConnectStationAt(lat, lon, screenX, screenY) {
     }
     targetStation = snapBuilt;
   } else {
-    const snapRef = findNearRefStation(city, screenX, screenY, 26);
+    const snapRef = findNearRefStation(city, screenX, screenY, getRefSnapRadius());
     const sLat = snapRef ? snapRef.lat : lat;
     const sLon = snapRef ? snapRef.lon : lon;
     const sName = snapRef ? snapRef.name : `역 ${city.nextStationSeq}`;
@@ -5959,7 +6331,7 @@ function insertStationOnSegment(line, segIdx, lat, lon, screenX, screenY) {
   const vm = VEHICLE_MODES[line.mode];
   const rate = curCurr().rateFromKRW;
   const planning = isLinePlanningMode(city, line);   // v3.5.2: 계획 중 노선이면 중간 역도 계획(무료)으로 삽입
-  const snapRef = findNearRefStation(city, screenX, screenY, 26);
+  const snapRef = findNearRefStation(city, screenX, screenY, getRefSnapRadius());
   const sLat = snapRef ? snapRef.lat : lat;
   const sLon = snapRef ? snapRef.lon : lon;
   const sName = snapRef ? snapRef.name : `역 ${city.nextStationSeq}`;
@@ -6855,7 +7227,7 @@ function computeBuildCandidate(lat, lon, sx, sy) {
       type = 'transfer';
     }
   } else {
-    const snapRef = findNearRefStation(city, sx, sy, 26);
+    const snapRef = findNearRefStation(city, sx, sy, getRefSnapRadius());
     target = {
       lat: snapRef ? snapRef.lat : lat,
       lon: snapRef ? snapRef.lon : lon,
@@ -7311,6 +7683,10 @@ function triggerCommonIncident(type) {
   if (type === 'signal' && line.sigCbtc) {   // v3.4: CBTC 노선은 신호장애 영향·복구시간 단축
     meta.durationMin = Math.round(meta.durationMin * 0.4);
     meta.speedFactor = Math.min(1, meta.speedFactor * 1.5);
+  }
+  if (type === 'train' && city.facilities && city.facilities.psd) {   // v3.6.3: 스크린도어(PSD) — 차량고장 영향·시간 완화
+    meta.durationMin = Math.round(meta.durationMin * 0.8);
+    meta.speedFactor = Math.min(1, meta.speedFactor * 1.25);
   }
 
   const repairCost = Math.round(meta.repairKRW * rate);
@@ -9107,8 +9483,9 @@ function stepSimulation(dtSec) {
   const city = curCity();
 
   let anyOpened = false;
+  const dayFrac = simDeltaMin / 1440;
   if (APP.mode === 'management') {
-    const deltaDays = simDeltaMin / 1440;
+    const deltaDays = dayFrac;
     for (const s of city.stations) {
       if (s.planned) continue;   // v3.5.2: 계획 중 역은 예타 통과(착공) 전까지 공사가 진행되지 않음
       if (s.buildProgress < 1) {
@@ -9124,6 +9501,10 @@ function stepSimulation(dtSec) {
       const dueRv = city.lines.find(l => l.feasReviewing && l.feasReviewing.remainDays <= 0);
       if (dueRv) { finishFeasReview(dueRv.id, false); anyOpened = true; }
     }
+  }
+  // v3.6.3: 시설·연구 설치 진행 — 1×/3× 배속 일수(dayFrac)에 따라 자동 진행, 0이 되면 완료
+  if (dayFrac > 0 && city.facilityInstalls && Object.keys(city.facilityInstalls).length) {
+    advanceFacilityInstalls(city, dayFrac);
   }
 
   let incChanged = false;
@@ -9189,6 +9570,7 @@ function advanceOneDay() {
     if (s.buildProgress < 1) s.buildProgress = Math.min(1, s.buildProgress + 1 / Math.max(0.25, s.buildDaysTotal || 0.6));
   }
   for (const l of city.lines) { if (l.feasReviewing) l.feasReviewing.remainDays -= 1; }   // v3.6: 하루 진행 시 예타 심사 1일 경과
+  advanceFacilityInstalls(city, 1);   // v3.6.3: 하루 진행 시 시설·연구 설치 1일 진행
   updateMaintSchedule(city);
   updateDevZones(city);              // v3++: 개발지구 수요 발생 (5~10일 간격)
   processAutoIncident(city, 1440);   // v3+: 하루 진행 시 자동 장애 타이머 진행
@@ -9264,8 +9646,8 @@ function mainLoop(now) {
    ========================================================================== */
 const MGMT_EVENTS = [
   {
-    id: 'concert', icon: '🎤', title: '대형 경기·콘서트 수요 폭증',
-    body: (city) => `잠실·상암 일대에서 대형 경기·콘서트가 열려 저녁 시간대 수요가 평소의 1.3배로 급증합니다. 추가 증편과 안전요원을 투입할까요?`,
+    id: 'concert', icon: '🎤', title: '대형 문화·공연·스포츠 관람객 급증',
+    body: (city) => `잠실·상암·올림픽공원 등에서 대형 콘서트·공연과 프로야구·국제경기 같은 스포츠 경기가 열려 저녁 시간대 관람객 수요가 평소의 1.3배로 급증합니다. 추가 증편과 안전요원을 투입할까요?`,
     choices: [
       { label: '추가 증편·안전요원 투입', costKRW: 120000000, sat: +3, complaint: -2, demandMul: 1.30, demandDays: 2, desc: '비용 지출 · 만족도 +3 · 수요 +30%(2일)' },
       { label: '정상 운행 (증편 없음)', costKRW: 0, sat: -3, complaint: +8, demandMul: 1.20, demandDays: 2, desc: '혼잡·민원 +8 · 만족도 −3 · 수요 +20%(2일)' }
@@ -9337,6 +9719,14 @@ const MGMT_EVENTS = [
       { label: '부분 타결 (소폭 인상 + 일부 감차)', costKRW: 0, sat: -1, complaint: +4, effect: 'strike_partial', desc: '운영비 +4%(30일) · 2일간 15% 감차(혼잡↑) · 민원 +4' },
       { label: '강경 대응 (인력 충원 거부)', costKRW: 0, sat: -5, complaint: +14, effect: 'strike_hard', desc: '비용 유지 대신 3~5일간 30% 감차 · 혼잡↑ · 민원 +14 · 만족도 −5' }
     ]
+  },
+  {
+    id: 'accessibility', icon: '♿', title: '장애인 이동권 시위(출근길 지연)',
+    body: (city) => `출근 시간대 주요 환승역에서 장애인 이동권 보장(엘리베이터·저상버스·승강장 접근성)을 요구하는 시위가 열려 승하차와 환승 동선이 지연되고 있습니다. 시위 참가자와 이용객 모두 교통약자의 이동권은 정당한 과제라고 보고 있습니다. 어떻게 대응할까요?`,
+    choices: [
+      { label: '엘리베이터·이동권 예산 확충 협상', costKRW: 90000000, sat: +2, complaint: -4, effect: 'accessibility_negotiate', desc: '예산 지출 · 시위 종료 · 만족도 +2 · 민원 −4 · 이동권 갈등 완화 — [시설·연구] 1역사 1동선 엘리베이터가 이미 가동 중이면 협상 비용 −50% · 효과 강화' },
+      { label: '열차 무정차·분산 우회 안내', costKRW: 0, sat: -2, complaint: +6, effect: 'accessibility_reroute', desc: '단기 지연 완화 · 민원 +6 · 만족도 −2 · 이동권 갈등 지속' }
+    ]
   }
 ];
 const EVENT_NEXT_GAP = 5;
@@ -9350,7 +9740,13 @@ function maybeTriggerManageEvent(city) {
   if (city._pendingEvent) return;
   ensureEventState(city);
   if (APP.simDay < city._nextEventDay) return;
-  const ev = MGMT_EVENTS[city._eventIdx % MGMT_EVENTS.length];
+  let ev = MGMT_EVENTS[city._eventIdx % MGMT_EVENTS.length];
+  // v3.6.3: 1역사 1동선 엘리베이터가 가동 중이면 장애인 이동권 시위 발생 확률 −75% (이번 차례는 건너뜀)
+  if (ev.id === 'accessibility' && city.facilities && city.facilities.elevator && Math.random() < 0.75) {
+    city._eventIdx = (city._eventIdx || 0) + 1;
+    city._nextEventDay = APP.simDay + 2;
+    ev = MGMT_EVENTS[city._eventIdx % MGMT_EVENTS.length];
+  }
   city._pendingEvent = ev.id;
   openEventModal(ev);
 }
@@ -9418,6 +9814,19 @@ function resolveManageEvent(ev, idx) {
       const days = 3 + Math.floor(Math.random() * 3);
       city._strikeCutRatio = 0.30; city._strikeCutUntilDay = APP.simDay + days;
       extra = { kind: 'strike_hard', budget: 0, sat: 0, complaint: 0, text: `강경 대응 — ${days}일간 30% 감차·혼잡↑ (비용 유지)` };
+    }
+  }
+  // v3.6.3: 장애인 이동권 시위 — 1역사 1동선 엘리베이터가 설치되어 있으면 협상 비용 −50%·효과 강화
+  if (ev.id === 'accessibility') {
+    const hasElev = !!(city.facilities && city.facilities.elevator);
+    if (idx === 0) {
+      if (hasElev) {
+        extra = { kind: 'accessibility_negotiate', budget: Math.round(ch.costKRW * 0.5), sat: +1, complaint: -2, nextGap: 7, text: '이미 1역사 1동선 엘리베이터가 가동 중이라 협상이 빠르게 타결됐습니다 — 협상 비용 −50% · 시위 종료 · 만족도 추가 회복(+1) · 민원 −2' };
+      } else {
+        extra = { kind: 'accessibility_negotiate', budget: 0, sat: 0, complaint: 0, nextGap: 7, text: '엘리베이터·이동권 예산 확충 협상 타결 — 시위 종료 · 만족도 +2 · 민원 −4 · 교통약자 접근성 투자 부담이 커졌습니다 ([시설·연구] 1역사 1동선 엘리베이터를 설치하면 다음 협상은 더 수월해집니다)' };
+      }
+    } else {
+      extra = { kind: 'accessibility_reroute', budget: 0, sat: 0, complaint: 0, text: '열차 무정차·분산 우회 안내 — 출근길 지연은 줄었지만 이동권 갈등과 민원(+6)·만족도(−2)가 남았습니다' };
     }
   }
   // 비용(예산) 반영
@@ -9554,6 +9963,14 @@ function updateClockAndKPI() {
   const kp = document.getElementById('kpi-profit');
   kp.classList.toggle('pos', fin.netProfit >= 0);
   kp.classList.toggle('neg', fin.netProfit < 0);
+  // v3.6.3: 비상경영 배지 · 클릭 안내 (만족 % · 월 손익 KPI 팝업)
+  const emgNow = !!(city.params && city.params.emergencyMode);
+  kp.classList.toggle('emg', emgNow);
+  const kpTag = document.getElementById('kpi-profit-tag');
+  if (kpTag) kpTag.style.display = emgNow ? '' : 'none';
+  kp.title = emgNow
+    ? '비상경영 중 — 운영비 −12% · 매일 만족도 −0.8%p · 민원 +2건/일. 클릭해 일반경영과 나란히 비교하세요'
+    : '클릭하여 월간 손익 명세 · 일반경영 | 비상경영 비교 · 유상 역명병기 현황 열기';
   document.getElementById('fin-daily-riders').textContent = `${formatNum(city.dailyRiders)}명`;
   document.getElementById('fin-avg-commute').textContent = city.avgCommuteMin > 0 ? `${city.avgCommuteMin.toFixed(1)}분` : '-';
   // v3+: 시민 만족도 KPI chip
@@ -9564,7 +9981,7 @@ function updateClockAndKPI() {
     satVal.textContent = `${satNow}%`;
     satChip.classList.toggle('pos', satNow >= 65);
     satChip.classList.toggle('neg', satNow < 40);
-    satChip.title = `시민 만족도 ${satNow}% · 민원 ${formatNum(city.complaints || 0)}건 · 일변화 ${city.satTrend > 0 ? '+' : ''}${city.satTrend || 0}%p · 게임오버 없음(보조금 감점 ${getSatisfactionPenaltyPct(city)}%)`;
+    satChip.title = `시민 만족도 ${satNow}% · 민원 ${formatNum(city.complaints || 0)}건 · 일변화 ${city.satTrend > 0 ? '+' : ''}${city.satTrend || 0}%p · 게임오버 없음(보조금 감점 ${getSatisfactionPenaltyPct(city)}%) — 클릭하면 요인별 실시간 상세 분석`;
   }
   updateFeasReviewUI();   // v3.6: 예타 심사 진행 바·남은 일수 실시간 갱신 (사이드바 재렌더 없이)
 }
@@ -9694,10 +10111,12 @@ function refreshUI() {
   const hintKeyRow = document.getElementById('hint-key-row');
   if (hintKeyRow) hintKeyRow.style.display = APP.showDemandHints ? '' : 'none';
   syncBuildModeUI();   // v3.6.2: 건설/편집 모드 시각 전환 · 하단 도구 독 · 크롬 레이아웃 동기화
+  applyTipVisibility();   // v3.6.3: 팁 카드 × 닫힘 상태 반영
   updateClockAndKPI();
   refreshDesignTab();
   refreshDepotTab();
   refreshFinanceTab();
+  refreshFacilityTab();   // v3.6.3: 시설·연구(시스템 투자) 탭
   refreshHazardTab();
   refreshDataTab();
   renderAlertStrip();
@@ -9709,13 +10128,31 @@ function congTagClass(pct) { return pct >= 100 ? 'red' : pct >= 80 ? 'amber' : '
 function syncColorUI(city) {
   const pal = document.getElementById('color-palette');
   if (!pal) return;
-  pal.querySelectorAll('[data-preset-idx]').forEach(el => {
+  pal.querySelectorAll('[data-preset-idx], [data-extra-color]').forEach(el => {
     el.classList.toggle('active', (el.dataset.color || '').toLowerCase() === (APP.newLineColor || '').toLowerCase());
   });
   const pick = document.getElementById('new-line-color');
   if (pick) pick.value = APP.newLineColor;
   const hex = document.getElementById('new-line-color-hex');
   if (hex) hex.textContent = (APP.newLineColor || '').toUpperCase();
+}
+
+/* v3.6.3: 새 노선 색 자동 추천 — 현재 도시 기존 노선이 쓰지 않는 첫 번째 프리셋(공식 → 추가 색상 순) */
+function autoPickNewLineColor(city) {
+  const presets = getLinePresets(city.id);
+  const sel = document.getElementById('line-preset-select');
+  const nameInp = document.getElementById('new-line-name');
+  const usedColors = new Set((city.lines || []).map(l => String(l.color || '').toLowerCase()));
+  const usedNames = new Set((city.lines || []).map(l => l.name));
+  let idx = presets.findIndex(p => !usedColors.has(p.color.toLowerCase()) && !usedNames.has(p.name));
+  if (idx < 0) idx = presets.findIndex(p => !usedColors.has(p.color.toLowerCase()));
+  if (idx >= 0) { applyLinePreset(city, idx, true); return; }
+  const extra = EXTRA_LINE_COLORS.find(c => !usedColors.has(c.toLowerCase()));
+  APP.newLineColor = extra || EXTRA_LINE_COLORS[city.lines.length % EXTRA_LINE_COLORS.length];
+  APP.newLinePresetIdx = -1;
+  if (nameInp) nameInp.value = `신규 ${city.lines.length + 1}호선`;
+  if (sel) sel.value = 'custom';
+  syncColorUI(city);
 }
 
 function applyLinePreset(city, idx, setInput) {
@@ -9738,9 +10175,16 @@ function renderLinePresetControls(city) {
     sel.dataset.cityId = city.id;
     sel.innerHTML = presets.map((p, i) => `<option value="${i}">${escapeHtml(p.name)} · ${p.color}</option>`).join('') + '<option value="custom">직접 입력 (사용자 지정)</option>';
     pal.innerHTML = presets.map((p, i) => `<button type="button" class="color-dot" data-preset-idx="${i}" data-color="${p.color}" title="${escapeHtml(p.name)} (${p.color})" style="background:${p.color};padding:0;cursor:pointer;"></button>`).join('')
-      + `<label class="color-chip" style="height:30px;padding:0 8px 0 6px;cursor:pointer;" title="직접 색상 선택"><input type="color" id="new-line-color" value="${APP.newLineColor}" style="width:15px;height:15px;border:none;padding:0;background:none;cursor:pointer;" /><span id="new-line-color-hex" style="font-size:11px;">${(APP.newLineColor || '').toUpperCase()}</span></label>`;
+      + EXTRA_LINE_COLORS.map((c, i) => `<button type="button" class="color-dot" data-extra-color="${c}" data-color="${c}" title="추가 색상 ${i + 1} (${c})" style="background:${c};padding:0;cursor:pointer;"></button>`).join('')
+      + `<label class="color-chip" style="height:30px;padding:0 8px 0 6px;cursor:pointer;" title="직접 색상 선택 (컬러 피커)"><input type="color" id="new-line-color" value="${APP.newLineColor}" aria-label="노선 색상 직접 선택" style="width:16px;height:16px;border:none;padding:0;background:none;cursor:pointer;" /><span id="new-line-color-hex" style="font-size:11px;">${(APP.newLineColor || '').toUpperCase()}</span></label>`;
     pal.querySelectorAll('[data-preset-idx]').forEach(btn => btn.addEventListener('click', () => {
       applyLinePreset(city, Number(btn.dataset.presetIdx), true);
+    }));
+    pal.querySelectorAll('[data-extra-color]').forEach(btn => btn.addEventListener('click', () => {
+      APP.newLineColor = btn.dataset.extraColor;
+      APP.newLinePresetIdx = -1;
+      sel.value = 'custom';
+      syncColorUI(city);
     }));
     const pick = document.getElementById('new-line-color');
     if (pick) pick.addEventListener('input', () => {
@@ -9748,10 +10192,7 @@ function renderLinePresetControls(city) {
       sel.value = 'custom';
       syncColorUI(city);
     });
-    const used = new Set(city.lines.map(l => l.name));
-    let idx = presets.findIndex(p => !used.has(p.name));
-    if (idx < 0) idx = 0;
-    applyLinePreset(city, idx, true);
+    autoPickNewLineColor(city);   // v3.6.3: 기존 노선이 쓰지 않는 첫 색상 자동 선택
   }
   const curName = (document.getElementById('new-line-name').value || '').trim();
   const matchIdx = presets.findIndex(p => p.name === curName && p.color.toLowerCase() === (APP.newLineColor || '').toLowerCase());
@@ -9853,7 +10294,7 @@ function buildLineFareBoxHtml(city, l, lRow, finSnapshot) {
   const presets = [
     ['default', `일반·도시 기본 ${formatFare(cityDefault, cur)}`, `일반 지하철 — 도시 기본 운임 ${formatFare(cityDefault, cur)} (요금 탄력성 슬라이더와 연동)`, ''],
     ['gtx', `GTX ${def('gtx')}`, 'GTX/광역급행 — 서울 GTX-A 기본운임 3,200원 참고 (해외 도시는 통화 비례 환산 · 시나리오 가정값)', 'violet'],
-    ['arex', `공항철도 직통 ${def('arex')}`, '공항철도 직통열차 — 공식 성인운임 13,000원(정상운임 18,500원) 참고', 'blue'],
+    ['arex', `공항철도 독립 ${def('arex')}`, '공항철도 독립요금 (일반 · 영종/인천공항 구간 별도운임) — 시나리오 가정값 ₩3,950 · 직통열차 13,000원은 직접 입력으로 선택', 'blue'],
     ['shinbundang', `신분당선 +${def('shinbundang')}`, '신분당선 별도운임 — 도시 기본운임 + 1,000원 (시나리오 가정값)', 'amber'],
     ['custom', '직접 입력', '아래 입력칸에 노선 운임을 직접 입력합니다', '']
   ];
@@ -10492,7 +10933,7 @@ function renderStationPopover() {
   const city = curCity();
   const st = city.stations.find(s => s.id === APP.selectedStationId);
   // 팝오버는 건설·기지 배치 도구 중에는 지도 탭을 가리지 않도록 숨김
-  if (!st || APP.tool === 'build' || APP.tool === 'branch' || APP.tool === 'depot') { el.classList.remove('show'); el.innerHTML = ''; return; }
+  if (!st || APP.tool === 'build' || APP.tool === 'branch' || APP.tool === 'depot' || APP.tool === 'insert' || APP.tool === 'delete') { el.classList.remove('show'); el.innerHTML = ''; return; }   // v3.6.3: 편집 도구 중에도 팝오버 숨김 (지도 드래그 가림 방지)
   const lIds = getStationLineIds(city, st.id);
   const rows = lIds.map(lid => {
     const l = city.lines.find(x => x.id === lid);
@@ -10999,29 +11440,303 @@ function getTaglessCost(city) {
   const krw = Math.max(TAGLESS_MIN_KRW, TAGLESS_BASE_KRW + n * TAGLESS_PER_STATION_KRW);
   return Math.round(krw * rate);
 }
+/* ==========================================================================
+   v3.6.3: 시설·연구 (시스템 투자) · 비상경영 · 만족도 요인 공용 상수
+   ========================================================================== */
+const EMERGENCY_OPEX_CUT = 0.12;          // 비상경영 운영비 절감률
+const EMERGENCY_SAT_DAILY = 0.8;          // 비상경영 일 만족도 감점(%p)
+const EMERGENCY_COMPLAINT_DAILY = 2;      // 비상경영 일 민원 증가(건)
+const DTO_OPEX_CUT = 0.06;                // 무인운전(DTO) 열차 운행비 절감률
+const PSD_REPAIR_CUT = 0.15;              // 스크린도어(PSD) 장애 복구비 절감률
+const SAT_BASE_DAILY = 0.35;              // 만족도 기본 일변화
+const TAGLESS_DAILY_SAT = 0.15;           // 태그리스 운영 유지 일 만족도 보너스
+const SIGN_RELIEF = 0.03;                 // 안내·환승 표지판 개선 환승 혼잡 완화
+const EXTRA_LINE_COLORS = ['#E11D48', '#0891B2', '#65A30D', '#C026D3', '#EA580C', '#0F766E'];   // v3.6.3: 추가 고대비 색상 칩 6종
+
+const FACILITY_DEFS = {
+  tagless: {
+    icon: '🚪', name: '태그리스(Tagless) 개찰구', desc: '비접촉 통과 결제 — 서울 9호선(25역)·인천 1~2호선 도입 사례 참고',
+    days: [5, 7],
+    cost: (city) => getTaglessCost(city),
+    costSub: (city) => `₩8억 또는 ₩3억 + 개통 역 ${getTaglessOpenStationCount(city)}개×₩2천만`,
+    effect: '완료 시 시민 만족도 +2.5%p · 환승·개찰 혼잡 지표 −6% · 이후 매일 만족도 +0.15%p'
+  },
+  cbtc: {
+    icon: '📡', name: 'CBTC 신호체계', desc: '무선 기반 열차제어 — 노선 단위 적용 (연장 0.6km 이상 · 미적용 노선 일괄)',
+    days: [10, 15],
+    cost: (city) => getFacilityCbtcTargets(city).reduce((a, l) => a + getCbtcCost(city, l), 0),
+    costSub: (city) => { const tg = getFacilityCbtcTargets(city); return `대상 ${tg.length}개 노선 · ${tg.reduce((a, l) => a + (l.lengthKm || 0), 0).toFixed(1)}km × ₩3.5억/km`; },
+    effect: '최소 배차간격 1.4분 · 선로 용량↑ · 신호장애 확률·영향↓ (노선별 CBTC 적용)'
+  },
+  psd: {
+    icon: '🛡️', name: '스크린도어(PSD) 안전 설비', desc: '승강장 안전문 — 추락·충돌 사고 예방',
+    days: [7, 10],
+    cost: (city) => Math.round((400000000 + getTaglessOpenStationCount(city) * 15000000) * curCurr().rateFromKRW),
+    costSub: (city) => `기본 ₩4억 + 개통 역 ${getTaglessOpenStationCount(city)}개×₩1,500만`,
+    effect: '완료 시 만족도 +1.0%p · 장애 복구비 −15% · 차량고장 영향 완화 · 이후 매일 만족도 +0.15%p'
+  },
+  dto: {
+    icon: '🤖', name: '무인운전(DTO)', desc: 'Driverless Train Operation — 자동 열차 운행',
+    days: [12, 15],
+    cost: (city) => Math.round((900000000 + getTaglessOpenStationCount(city) * 25000000) * curCurr().rateFromKRW),
+    costSub: (city) => `기본 ₩9억 + 개통 역 ${getTaglessOpenStationCount(city)}개×₩2,500만`,
+    effect: '열차 운행비 −6% · 완료 시 만족도 −0.5%p · 이후 매일 만족도 −0.05%p · 민원 +0.3건/일 (노동·인력 협의 여파)'
+  },
+  elevator: {
+    icon: '♿', name: '교통약자 엘리베이터 (1역사 1동선)', desc: '모든 역 승강장↔대합실↔출입구 동선 확보',
+    days: [8, 12],
+    cost: (city) => Math.round((600000000 + getTaglessOpenStationCount(city) * 35000000) * curCurr().rateFromKRW),
+    costSub: (city) => `기본 ₩6억 + 개통 역 ${getTaglessOpenStationCount(city)}개×₩3,500만`,
+    effect: '완료 시 만족도 +1.5%p · 이후 매일 만족도 +0.15%p · 장애인 이동권 시위 발생 확률 −75% · 협상 비용 −50%'
+  },
+  toilet: {
+    icon: '🧻', name: '역사 화장실·노후시설 리모델링', desc: '화장실·대합실·냉난방·노후 마감 정비',
+    days: [3, 5],
+    cost: (city) => Math.round((200000000 + getTaglessOpenStationCount(city) * 10000000) * curCurr().rateFromKRW),
+    costSub: (city) => `기본 ₩2억 + 개통 역 ${getTaglessOpenStationCount(city)}개×₩1,000만`,
+    effect: '완료 시 만족도 +1.0%p · 이후 매일 만족도 +0.10%p · 민원 −1건/일'
+  },
+  signage: {
+    icon: '🪧', name: '안내·환승 표지판 개선', desc: '환승 동선·색약 대비·다국어 안내판 정비',
+    days: [2, 3],
+    cost: (city) => Math.round((80000000 + getTaglessOpenStationCount(city) * 3000000) * curCurr().rateFromKRW),
+    costSub: (city) => `기본 ₩8,000만 + 개통 역 ${getTaglessOpenStationCount(city)}개×₩300만`,
+    effect: '완료 시 만족도 +0.5%p · 환승 혼잡 −3% · 이후 매일 만족도 +0.05%p · 민원 −0.5건/일'
+  }
+};
+const FACILITY_ORDER = ['tagless', 'cbtc', 'psd', 'dto', 'elevator', 'toilet', 'signage'];
+
+function ensureFacilityState(city) {
+  if (!city) return city;
+  if (!city.facilities || typeof city.facilities !== 'object') city.facilities = {};
+  if (!city.facilityInstalls || typeof city.facilityInstalls !== 'object') city.facilityInstalls = {};
+  if (city.params && typeof city.params.emergencyMode !== 'boolean') city.params.emergencyMode = false;
+  return city;
+}
+function getFacilityCbtcTargets(city) {
+  return (city.lines || []).filter(l => (l.lengthKm || 0) >= 0.6 && !l.sigCbtc);
+}
+function getFacilityCost(city, key) {
+  if (key === 'cbtc') return getFacilityCbtcTargets(city).reduce((a, l) => a + getCbtcCost(city, l), 0);
+  const def = FACILITY_DEFS[key];
+  return def ? def.cost(city) : 0;
+}
+function getFacilityState(city, key) {
+  ensureFacilityState(city);
+  if (key === 'tagless') return city.params.tagless ? 'done' : (city.facilityInstalls.tagless ? 'installing' : 'none');
+  if (key === 'cbtc') {
+    if (city.facilityInstalls.cbtc) return 'installing';
+    const elig = city.lines.filter(l => (l.lengthKm || 0) >= 0.6);
+    if (elig.length > 0 && elig.every(l => l.sigCbtc)) return 'done';
+    return 'none';
+  }
+  if (city.facilities[key]) return 'done';
+  if (city.facilityInstalls[key]) return 'installing';
+  return 'none';
+}
+function startFacilityInstall(key) {
+  const city = curCity();
+  ensureFacilityState(city);
+  const def = FACILITY_DEFS[key];
+  if (!def) return;
+  if (getFacilityState(city, key) !== 'none') { toast('이미 설치되었거나 설치가 진행 중입니다.'); return; }
+  if (key === 'cbtc') {
+    if (!getFacilityCbtcTargets(city).length) { toast('CBTC를 적용할 노선(연장 0.6km 이상 · 미적용)이 없습니다.'); return; }
+  } else if (getTaglessOpenStationCount(city) < 1) {
+    toast('개통된 역이 아직 없습니다 — 먼저 노선을 개통한 뒤 투자할 수 있습니다.');
+    return;
+  }
+  const cost = getFacilityCost(city, key);
+  if (APP.mode === 'management' && city.budget < cost) { toast(`예산 부족 — ${def.name} 투자비 ${formatMoney(cost)} · 현재 예산 ${formatMoney(city.budget)}`); return; }
+  if (APP.mode === 'management') city.budget = Math.round(city.budget - cost);
+  const [dMin, dMax] = def.days;
+  const totalDays = dMin + Math.floor(Math.random() * (dMax - dMin + 1));
+  city.facilityInstalls[key] = {
+    key, totalDays, remainDays: totalDays, startedDay: APP.simDay, cost,
+    targetLineIds: key === 'cbtc' ? getFacilityCbtcTargets(city).map(l => l.id) : null
+  };
+  recomputeNetworkMetrics(); refreshUI();
+  toast(`🏗 ${def.name} 설치 시작 — 투자비 ${formatMoney(cost)}${APP.mode === 'sandbox' ? ' (샌드박스 무료)' : ''} · 설치 기간 ${totalDays}일 (1×/3× 배속으로 진행 · [⚡ 즉시 완료] 가능)`);
+}
+function completeFacilityInstall(key, instant) {
+  const city = curCity();
+  ensureFacilityState(city);
+  const inst = city.facilityInstalls[key];
+  const def = FACILITY_DEFS[key];
+  if (!def) return;
+  delete city.facilityInstalls[key];
+  let satGain = 0, msg = '';
+  if (key === 'tagless') {
+    city.params.tagless = true; city.facilities.tagless = true;
+    satGain = TAGLESS_SAT_GAIN;
+    msg = `시민 만족도 +${TAGLESS_SAT_GAIN}%p · 환승·개찰 혼잡 지표 −${Math.round(TAGLESS_CONG_RELIEF * 100)}%`;
+  } else if (key === 'cbtc') {
+    const ids = (inst && inst.targetLineIds) || city.lines.filter(l => (l.lengthKm || 0) >= 0.6).map(l => l.id);
+    const done = [];
+    for (const l of city.lines) { if (ids.includes(l.id) && (l.lengthKm || 0) >= 0.6) { l.sigCbtc = true; done.push(l.name); } }
+    msg = `${done.length ? done.join('·') + ' CBTC 전환 완료' : 'CBTC 전환 완료'} — 최소 배차 ${CBTC_MIN_HEADWAY_MIN}분 · 신호장애 확률·영향↓`;
+  } else {
+    city.facilities[key] = true;
+    if (key === 'psd') { satGain = 1.0; msg = '안전·만족도 +1.0%p · 장애 복구비 −15% · 차량고장 영향 완화'; }
+    else if (key === 'dto') { satGain = -0.5; msg = '열차 운행비 −6% · 만족도 −0.5%p · 매일 민원 +0.3건(노동·인력 협의 여파)'; }
+    else if (key === 'elevator') { satGain = 1.5; msg = '만족도 +1.5%p · 이동권 시위 발생 확률 −75% · 협상 비용 −50%'; }
+    else if (key === 'toilet') { satGain = 1.0; msg = '만족도 +1.0%p · 민원 −1건/일'; }
+    else if (key === 'signage') { satGain = 0.5; msg = '만족도 +0.5%p · 환승 혼잡 −3% · 민원 −0.5건/일'; }
+  }
+  if (satGain) city.satisfaction = clamp((city.satisfaction ?? SAT_START) + satGain, 0, 100);
+  recomputeNetworkMetrics(); refreshUI();
+  toast(`✅ ${def.name} 설치 완료${instant ? ' (즉시 완료)' : ''} — ${msg}`);
+}
+function advanceFacilityInstalls(city, deltaDays) {
+  if (!city || !city.facilityInstalls || !(deltaDays > 0)) return;
+  for (const key of Object.keys(city.facilityInstalls)) {
+    const inst = city.facilityInstalls[key];
+    if (!inst) continue;
+    inst.remainDays -= deltaDays;
+    if (inst.remainDays <= 0) completeFacilityInstall(key, false);
+  }
+}
+function forceCompleteFacility(key) {
+  const city = curCity();
+  ensureFacilityState(city);
+  if (!city.facilityInstalls[key]) { toast('진행 중인 설치가 없습니다.'); return; }
+  completeFacilityInstall(key, true);
+}
+
+/* ===== v3.6.2: 태그리스(Tagless) 개찰구 — 비접촉 통과 결제 (시나리오 가정값) =====
+   · v3.6.3: [시설·연구] 탭으로 이동 — 설치 기간 5~7일 진행 후 완료 시 만족도 +2.5%p · 환승·개찰 혼잡 −6%
+   · 이미 도입된 상태에서 버튼을 누르면 철회(OFF): 만족도 −2 · 민원 +3 (환급 없음) */
 function applyTaglessToggle() {
   const city = curCity();
   if (!city.params) return;
-  if (!city.params.tagless) {
-    const cost = getTaglessCost(city);
-    if (APP.mode === 'management' && city.budget < cost) {
-      toast(`예산 부족 — 태그리스 개찰구 도입비 ${formatMoney(cost)} · 현재 예산 ${formatMoney(city.budget)}`);
-      return;
-    }
+  ensureFacilityState(city);
+  if (city.params.tagless) {
     pushUndo();
-    if (APP.mode === 'management') city.budget = Math.round(city.budget - cost);
-    city.params.tagless = true;
-    city.satisfaction = clamp((city.satisfaction ?? SAT_START) + TAGLESS_SAT_GAIN, 0, 100);
-    recomputeNetworkMetrics(); refreshUI();
-    toast(`🚪 태그리스 개찰구 도입 — 1회 설비비 ${formatMoney(cost)} · 시민 만족도 +${TAGLESS_SAT_GAIN}%p · 환승·개찰 혼잡 −${Math.round(TAGLESS_CONG_RELIEF * 100)}%`);
-  } else {
-    pushUndo();
-    city.params.tagless = false;
+    city.params.tagless = false; city.facilities.tagless = false;
     city.satisfaction = clamp((city.satisfaction ?? SAT_START) - 2, 0, 100);
     city.complaints = Math.round((city.complaints || 0) + 3);
     recomputeNetworkMetrics(); refreshUI();
     toast('🚪 태그리스 개찰구 철회 — 만족도 −2 · 민원 +3 (설비비 환급 없음)');
+    return;
   }
+  if (city.facilityInstalls.tagless) { toast('태그리스 개찰구 설치가 진행 중입니다 — [⚡ 즉시 완료]로 단축할 수 있습니다.'); return; }
+  startFacilityInstall('tagless');
+}
+
+function refreshFacilityTab() {
+  const city = curCity();
+  ensureFacilityState(city);
+  const listEl = document.getElementById('facility-list');
+  if (!listEl) return;
+  if (listEl.dataset.built !== '1') {
+    listEl.dataset.built = '1';
+    listEl.innerHTML = FACILITY_ORDER.map(key => {
+      const def = FACILITY_DEFS[key];
+      const isTag = key === 'tagless';
+      return `<div class="fac-card" data-fac-card="${key}">
+        <div class="fac-head">
+          <span class="fac-icon" aria-hidden="true">${def.icon}</span>
+          <div class="fac-titles"><strong>${escapeHtml(def.name)}</strong><span class="fac-desc">${escapeHtml(def.desc)}</span></div>
+          <span class="fac-badge none" data-fac-badge="${key}">미설치</span>
+        </div>
+        <div class="fac-effect">${escapeHtml(def.effect)}</div>
+        <div class="fac-progress" data-fac-progress="${key}" style="display:none;">
+          <div class="progress"><span data-fac-bar="${key}" style="width:0%;"></span></div>
+          <div class="fac-prog-row"><span class="fac-days" data-fac-days="${key}">남은 0일</span><button type="button" class="btn xs primary" data-fac-instant="${key}">⚡ 즉시 완료</button></div>
+        </div>
+        <div class="fac-foot">
+          <span class="fac-cost"><strong data-fac-cost="${key}">-</strong><span class="fac-cost-sub" data-fac-costsub="${key}"></span></span>
+          <button type="button" class="btn sm primary" ${isTag ? 'id="btn-toggle-tagless"' : ''} data-fac-start="${key}">투자 시작</button>
+        </div>
+        ${isTag ? '<div class="fg-note" id="tagless-note"></div>' : ''}
+      </div>`;
+    }).join('');
+  }
+  const openEl = document.getElementById('fac-open-cnt');
+  if (openEl) openEl.textContent = String(getTaglessOpenStationCount(city));
+  for (const key of FACILITY_ORDER) {
+    const def = FACILITY_DEFS[key];
+    const state = getFacilityState(city, key);
+    const inst = city.facilityInstalls[key];
+    const badge = listEl.querySelector(`[data-fac-badge="${key}"]`);
+    if (badge) {
+      badge.textContent = state === 'done' ? '가동 중' : state === 'installing' ? '설치 중' : '미설치';
+      badge.className = 'fac-badge ' + (state === 'done' ? 'done' : state === 'installing' ? 'ing' : 'none');
+    }
+    const prog = listEl.querySelector(`[data-fac-progress="${key}"]`);
+    if (prog) prog.style.display = state === 'installing' ? '' : 'none';
+    if (state === 'installing' && inst) {
+      const done = clamp01(1 - inst.remainDays / Math.max(0.01, inst.totalDays));
+      const bar = listEl.querySelector(`[data-fac-bar="${key}"]`);
+      if (bar) bar.style.width = Math.round(done * 100) + '%';
+      const daysEl = listEl.querySelector(`[data-fac-days="${key}"]`);
+      if (daysEl) daysEl.textContent = `남은 ${Math.max(1, Math.ceil(inst.remainDays))}일 / 총 ${inst.totalDays}일 (${Math.round(done * 100)}%)`;
+    }
+    const costEl = listEl.querySelector(`[data-fac-cost="${key}"]`);
+    const subEl = listEl.querySelector(`[data-fac-costsub="${key}"]`);
+    if (costEl) costEl.textContent = state === 'done' ? '설치 완료' : (state === 'installing' && inst ? `투자비 ${formatMoney(inst.cost)} 반영` : `${formatMoney(getFacilityCost(city, key))}${APP.mode === 'sandbox' ? ' (샌드박스 무료)' : ''}`);
+    if (subEl) subEl.textContent = state === 'done' ? def.name + ' 가동 중' : def.costSub(city);
+    const btn = listEl.querySelector(`[data-fac-start="${key}"]`);
+    if (btn) {
+      if (key === 'tagless') {
+        if (state === 'done') { btn.textContent = '태그리스 ON'; btn.disabled = false; btn.className = 'btn sm'; btn.title = '태그리스 개찰구 운영 중 — 누르면 철회 (만족도 −2 · 민원 +3 · 설비비 환급 없음)'; }
+        else if (state === 'installing') { btn.textContent = '설치 진행 중'; btn.disabled = true; btn.className = 'btn sm primary'; btn.title = '설치가 진행 중입니다 — 시뮬레이션 일수가 흐르면 완료됩니다'; }
+        else { btn.textContent = '태그리스 도입'; btn.disabled = false; btn.className = 'btn sm primary'; btn.title = `태그리스 개찰구 도입 — 1회 설비비 ${formatMoney(getFacilityCost(city, 'tagless'))} · 시민 만족도 +${TAGLESS_SAT_GAIN}%p · 환승·개찰 혼잡 지표 −${Math.round(TAGLESS_CONG_RELIEF * 100)}% · 설치 ${def.days[0]}~${def.days[1]}일`; }
+      } else if (state === 'done') {
+        btn.textContent = '가동 중'; btn.disabled = true; btn.className = 'btn sm'; btn.title = '설치 완료';
+      } else if (state === 'installing') {
+        btn.textContent = '설치 진행 중'; btn.disabled = true; btn.className = 'btn sm primary'; btn.title = `설치 진행 중 (총 ${inst ? inst.totalDays : '?'}일)`;
+      } else {
+        btn.textContent = key === 'cbtc' ? '전 노선 CBTC 설치 시작' : '투자 시작'; btn.disabled = false; btn.className = 'btn sm primary';
+        btn.title = `${def.name} 투자 — ${formatMoney(getFacilityCost(city, key))} · 설치 ${def.days[0]}~${def.days[1]}일`;
+      }
+    }
+    if (key === 'tagless') {
+      const tNote = document.getElementById('tagless-note');
+      if (tNote) {
+        const tCost = getTaglessCost(city);
+        const tSt = getTaglessOpenStationCount(city);
+        if (state === 'done') tNote.innerHTML = `도입됨 — 1회 설비비 <strong>${formatMoney(tCost)}</strong> 반영 완료(개통 역 ${tSt}개) · <strong>시민 만족도 +${TAGLESS_SAT_GAIN}%p</strong> · <strong>환승·개찰 혼잡 지표 −${Math.round(TAGLESS_CONG_RELIEF * 100)}%</strong> (환승통로 100%↑ 역 ${city.xferCongCount || 0}곳). 철회해도 설비비는 환급되지 않습니다.`;
+        else if (state === 'installing' && inst) tNote.innerHTML = `설치 진행 중 — 남은 <strong>${Math.max(1, Math.ceil(inst.remainDays))}일</strong> / 총 ${inst.totalDays}일 · 투자비 <strong>${formatMoney(inst.cost)}</strong> 반영 완료 · 완료 시 만족도 +${TAGLESS_SAT_GAIN}%p · 혼잡 지표 −${Math.round(TAGLESS_CONG_RELIEF * 100)}%`;
+        else tNote.innerHTML = `도입 시 1회 설비비 <strong>${formatMoney(tCost)}</strong> 차감 (기본 ₩8억 또는 ₩3억 + 개통 역 ${tSt}개×₩2천만 · 1회) · <strong>시민 만족도 +${TAGLESS_SAT_GAIN}%p</strong> · <strong>환승·개찰 혼잡 지표 −${Math.round(TAGLESS_CONG_RELIEF * 100)}%</strong> · 설치 ${def.days[0]}~${def.days[1]}일 — 서울 9호선(25역)·인천 1~2호선 실제 도입 사례 참고, 금액·효과는 시나리오 가정값입니다.`;
+      }
+    }
+  }
+  const cbtcEl = document.getElementById('fac-cbtc-lines');
+  if (cbtcEl) {
+    if (!city.lines.length) cbtcEl.innerHTML = '<p class="muted" style="margin:0;">노선을 건설하면 노선별 CBTC 적용 현황이 표시됩니다.</p>';
+    else cbtcEl.innerHTML = city.lines.map(l => {
+      const km = l.lengthKm || 0;
+      const eligible = km >= 0.6;
+      const on = !!l.sigCbtc;
+      return `<div class="fac-cbtc-row">
+        <span class="line-swatch" style="background:${l.color};"></span>
+        <span class="fac-cbtc-name">${escapeHtml(l.name)}</span>
+        <span class="dim">${km.toFixed(1)}km</span>
+        <span class="tag ${on ? 'green' : (eligible ? '' : 'amber')}">${on ? 'CBTC 적용' : (eligible ? '미적용' : '0.6km 미만')}</span>
+        ${eligible ? `<button type="button" class="btn xs" data-fac-cbtc-line="${l.id}">${on ? '해제' : `개별 전환 ${formatMoney(getCbtcCost(city, l))}`}</button>` : ''}
+      </div>`;
+    }).join('');
+  }
+}
+
+/* ===== v3.6.3: 팁 카드 × 닫기 (localStorage 기억 · 상단 [? 도움말]로 다시 보기) ===== */
+const TIP_HIDDEN_KEY = 'subway_sim_v3_6_3_tip_hidden';
+function readTipHidden() { try { return localStorage.getItem(TIP_HIDDEN_KEY) === '1'; } catch (e) { return false; } }
+function applyTipVisibility() {
+  const el = document.getElementById('hint-pill');
+  if (el) el.classList.toggle('tip-hidden', !!APP.tipHidden);
+}
+function hideTipCard() {
+  APP.tipHidden = true;
+  try { localStorage.setItem(TIP_HIDDEN_KEY, '1'); } catch (e) {}
+  applyTipVisibility();
+  toast('팁을 숨겼습니다 — 상단 [? 도움말]에서 다시 볼 수 있습니다');
+}
+function showTipCard() {
+  APP.tipHidden = false;
+  try { localStorage.removeItem(TIP_HIDDEN_KEY); } catch (e) {}
+  applyTipVisibility();
 }
 
 function applyFareGroupInput(kind) {
@@ -11103,13 +11818,13 @@ function renderElasticityInfo(city) {
   const revPct = baseRev > 0 ? (curRev - baseRev) / baseRev * 100 : 0;
   const fmtPct = n => (n >= 0 ? '+' : '−') + Math.abs(n).toFixed(1) + '%';
   const diff = fare - base;
-  // v3.4.1: 노선별 별도 운임 배지 — ₩3,200 (GTX) · ₩13,000 (공항철도 직통) 등
+  // v3.4.1: 노선별 별도 운임 배지 — ₩3,200 (GTX) · ₩3,950 (공항철도 독립요금) 등
   const lineFareChips = (city.lines || []).map(l => {
     const sm = getLineFareSummary(city, l);
     return `<div class="line-fare-chip"><span class="line-swatch" style="background:${l.color};"></span><span>${escapeHtml(l.name)}</span><strong>${escapeHtml(sm.label)}</strong></div>`;
   }).join('');
   const lineFareHtml = (city.lines || []).length
-    ? `<div class="line-fare-list">${lineFareChips}</div><div class="dim" style="margin-top:5px;">노선별 운임이 다르면 운임 수익은 <strong>Σ (노선 일 승객 × 승차 50% × 노선 운임 × 30일)</strong>로 합산됩니다. GTX-A 3,200원·공항철도 직통 13,000원은 실제 참고 운임, 신분당선 별도운임(+1,000원)은 시나리오 가정값입니다.</div>`
+    ? `<div class="line-fare-list">${lineFareChips}</div><div class="dim" style="margin-top:5px;">노선별 운임이 다르면 운임 수익은 <strong>Σ (노선 일 승객 × 승차 50% × 노선 운임 × 30일)</strong>로 합산됩니다. GTX-A 3,200원은 실제 참고 운임, 공항철도 독립요금 3,950원(일반열차 영종·인천공항 구간 별도)·신분당선 별도운임(+1,000원)은 시나리오 가정값이며 직통열차 13,000원은 직접 입력으로 선택합니다.</div>`
     : '';
   if (Math.abs(diff) < 1e-6) {
     return `<strong>기준 운임과 같습니다</strong> (${formatMoney(base)} · 수요 변화 0%)<br/>일 ${formatNum(cur)}명 · 월 운임 수익 ${formatMoney(curRev)}<br/><span class="dim">탄력성 ${el.toFixed(2)}는 시나리오 가정값 · 운임을 올리거나 내리면 수요 변화가 여기에 표시됩니다.</span>${lineFareHtml}`;
@@ -11297,23 +12012,6 @@ function refreshFinanceTab() {
       : '무임승차 개편은 국회(노인복지법 제26조 개정) 권한입니다 — 3가지 개편안 중 하나를 건의해 보세요 (통과 25% · 보완 40% · 부결·보류 35% · 쿨다운 30일).';
   }
 
-  // v3.6.2: 태그리스(Tagless) 개찰구 버튼·안내
-  {
-    const tBtn = document.getElementById('btn-toggle-tagless');
-    const tNote = document.getElementById('tagless-note');
-    const tOn = !!city.params.tagless;
-    const tCost = getTaglessCost(city);
-    const tSt = getTaglessOpenStationCount(city);
-    if (tBtn) {
-      tBtn.textContent = `태그리스 ${tOn ? 'ON' : 'OFF'}`;
-      tBtn.classList.toggle('on', tOn);
-      tBtn.title = tOn ? '태그리스 개찰구 운영 중 — 누르면 철회 (만족도 −2 · 민원 +3 · 설비비 환급 없음)' : `태그리스 개찰구 도입 — 1회 설비비 ${formatMoney(tCost)} · 시민 만족도 +${TAGLESS_SAT_GAIN}%p · 환승·개찰 혼잡 지표 −${Math.round(TAGLESS_CONG_RELIEF * 100)}%`;
-    }
-    if (tNote) tNote.innerHTML = tOn
-      ? `도입됨 — 1회 설비비 <strong>${formatMoney(tCost)}</strong> 반영 완료(개통 역 ${tSt}개) · <strong>시민 만족도 +${TAGLESS_SAT_GAIN}%p</strong> · <strong>환승·개찰 혼잡 지표 −${Math.round(TAGLESS_CONG_RELIEF * 100)}%</strong> (환승통로 100%↑ 역 ${city.xferCongCount || 0}곳). 철회해도 설비비는 환급되지 않습니다.`
-      : `도입 시 1회 설비비 <strong>${formatMoney(tCost)}</strong> 차감 (기본 ₩8억 또는 ₩3억 + 개통 역 ${tSt}개×₩2천만 · 1회) · <strong>시민 만족도 +${TAGLESS_SAT_GAIN}%p</strong> · <strong>환승·개찰 혼잡 지표 −${Math.round(TAGLESS_CONG_RELIEF * 100)}%</strong> — 서울 9호선(25역)·인천 1~2호선 실제 도입 사례 참고, 금액·효과는 시나리오 가정값입니다.`;
-  }
-
   const sumCheck = fin.lineRows.reduce((a, b) => a + b.totalOpex, 0);
   const ok = sumCheck === fin.sumLineOpex && (fin.sumLineOpex + fin.recoveryCost + fin.peakPowerCharge + fin.maintCost + fin.shuttleCost + fin.depotHaulCost === fin.totalOpex);
   const fareInvOk = fin.grossFare === fin.lineRows.reduce((a, b) => a + b.fareRevenue, 0)
@@ -11415,7 +12113,7 @@ function openPnLModal() {
       <tr class="total-row"><td colspan="3">노선별 운임 수익 합계 gross (× 30일 × 정기권 배수 ${Number(fin.fareEvMul || 1).toFixed(2)})</td><td class="num">${formatMoney(fin.grossFare)}</td><td class="num" style="color:var(--danger);">−${formatMoney(fin.investorShareTotal)}</td><td class="num">${formatMoney(fin.grossFare - fin.investorShareTotal)}</td></tr>
     </tbody></table>
     <p class="dim" style="margin:6px 0 0;">※ 운임 불변식: grossFare = Σ 노선 fareRevenue = ${formatMoney(fin.grossFare)} · 민자(BTO) 월 운임 수익 ${BTO_INVESTOR_SHARE_PCT}% 투자자 배분 −${formatMoney(fin.investorShareTotal)} (${fin.btoLineCount}개 노선 · 시나리오 가정값) → 운영사 귀속 ${formatMoney(fin.grossFare - fin.investorShareTotal)} · 장애 손실 차감 후 귀속 ${formatMoney(fin.fareAfterInvestor)}</p>
-    <p class="dim" style="margin:6px 0 0;">※ GTX-A 3,200원·공항철도 직통 13,000원은 실제 참고 운임(서울 기준), 신분당선 별도운임(+1,000원)·해외 도시 환산값은 시나리오 가정값입니다. 노선 카드에서 노선마다 바꿀 수 있습니다.</p>
+    <p class="dim" style="margin:6px 0 0;">※ GTX-A 3,200원은 실제 참고 운임(서울 기준), 공항철도 독립요금 3,950원(일반열차 영종·인천공항 구간 별도운임)·신분당선 별도운임(+1,000원)·해외 도시 환산값은 시나리오 가정값입니다. 공항철도 직통열차(성인 13,000원)는 직접 입력으로 선택할 수 있습니다. 노선 카드에서 노선마다 바꿀 수 있습니다.</p>
     <h4 style="margin:14px 0 6px;font-size:13px;">3) 월간 손익 종합 (수익 − 비용)</h4>
     <table><tbody>
       <tr><td>총 예상 운임 수익 (gross · 노선별 운임 합산 · 일 ${formatNum(fin.lineRows.reduce((a, r) => a + r.dailyRiders, 0))}명 승차 기준 × 30일)</td><td class="num">${formatMoney(fin.grossFare)}</td></tr>
@@ -11431,6 +12129,166 @@ function openPnLModal() {
     </tbody></table>
     <p class="dim" style="margin:8px 0 0;">※ 단일 계산 검증: 노선 합계(${Math.round(fin.sumLineOpex).toLocaleString()}) + 복구비(${Math.round(fin.recoveryCost).toLocaleString()}) + 피크전력(${Math.round(fin.peakPowerCharge).toLocaleString()}) + 중정비(${Math.round(fin.maintCost).toLocaleString()}) + 셔틀(${Math.round(fin.shuttleCost).toLocaleString()}) + 회송(${Math.round(fin.depotHaulCost).toLocaleString()}) = 전체 운영비(${Math.round(fin.totalOpex).toLocaleString()}) ${city.currency} · 운임 불변식 gross(${Math.round(fin.grossFare).toLocaleString()}) = 투자자 배분(${Math.round(fin.investorShareTotal).toLocaleString()}) + 운영사 귀속(${Math.round(fin.grossFare - fin.investorShareTotal).toLocaleString()}) · 운행 역 0개일 때 수익 ₩0 · 시민 만족도 ${fin.satisfaction}% · 민원 ${formatNum(fin.complaints)}건</p>`;
   document.getElementById('modal-pnl').classList.add('show');
+}
+
+/* ==========================================================================
+   v3.6.3: KPI 팝업 — [만족 %] 요인별 실시간 분해 · [월 손익] 일반경영 | 비상경영 비교
+   ========================================================================== */
+function renderSatKpiModal() {
+  const city = curCity();
+  const body = document.getElementById('kpi-sat-body');
+  if (!body) return;
+  const d = computeSatisfactionDrivers(city);
+  const satNow = Math.round(city.satisfaction ?? SAT_START);
+  const pen = getSatisfactionPenaltyPct(city);
+  const trend = d.hasOp ? d.satTrend : 0;   // v3.6.3: 표시 합계 = 실제 다음 날 일변화 계산값 (city.satTrend 는 결산 후에만 갱신)
+  const rowsHtml = d.items.length
+    ? d.items.map(it => {
+        const pos = it.delta > 0;
+        const cls = it.delta === 0 ? 'dim' : (pos ? 'sat-pos' : 'sat-neg');
+        return `<tr><td><strong>${escapeHtml(it.label)}</strong><br/><span class="dim">${escapeHtml(it.note || '')}</span></td><td class="num ${cls}">${pos ? '+' : ''}${it.delta.toFixed(2)}%p</td></tr>`;
+      }).join('')
+    : '<tr><td colspan="2" style="text-align:center;color:var(--text-sub);">운행 중인 노선(역 2개↑ · 편성 1대↑)이 없어 일변화가 0입니다.</td></tr>';
+  const fac = city.facilities || {};
+  const dailyComp = Math.round((d.newComplaints || 0) * 10) / 10;
+  body.innerHTML = `
+    <div class="sat-top">
+      <div class="sat-score">
+        <span class="sat-num" style="color:${satNow >= 60 ? 'var(--positive)' : satNow >= 40 ? 'var(--warn)' : 'var(--danger)'};">${satNow}%</span>
+        <span class="dim">현재 시민 만족도</span>
+      </div>
+      <div class="sat-meta">
+        <div class="progress" style="margin:6px 0;"><span style="width:${satNow}%;background:${satNow >= 60 ? 'var(--positive)' : satNow >= 40 ? 'var(--warn)' : 'var(--danger)'};"></span></div>
+        <div class="sat-meta-row">
+          <span>일변화 <strong style="color:${trend > 0 ? 'var(--positive)' : trend < 0 ? 'var(--danger)' : 'var(--text-sub)'};">${trend > 0 ? '+' : ''}${trend}%p/일</strong></span>
+          <span>민원 <strong>${formatNum(city.complaints || 0)}건</strong>${d.hasOp ? ` <span class="dim">(하루 ${dailyComp >= 0 ? '+' : ''}${dailyComp}건)</span>` : ''}</span>
+          <span>보조금 감점 <strong>${pen}%</strong></span>
+        </div>
+      </div>
+    </div>
+    <h4 class="kpi-h4">1) 다음 날 만족도 일변화 구성 <span class="dim">(항목별 합 = 일변화 ${trend > 0 ? '+' : ''}${trend}%p)</span></h4>
+    <table class="kpi-table"><tbody>${rowsHtml}
+      <tr class="total-row"><td>일변화 합계 (${d.hasOp ? '요인별 합' : '운행 없음'})</td><td class="num" style="color:${trend > 0 ? 'var(--positive)' : trend < 0 ? 'var(--danger)' : 'var(--text-main)'};">${trend > 0 ? '+' : ''}${trend}%p</td></tr>
+    </tbody></table>
+    <h4 class="kpi-h4">2) 현재 반영 중인 정책·설비</h4>
+    <div class="kpi-chips">
+      <span class="tag ${city.params.tagless ? 'green' : ''}">태그리스 ${city.params.tagless ? 'ON' : 'OFF'}</span>
+      <span class="tag ${fac.psd ? 'green' : ''}">스크린도어(PSD) ${fac.psd ? '가동' : '미설치'}</span>
+      <span class="tag ${fac.dto ? 'green' : ''}">무인운전(DTO) ${fac.dto ? '가동' : '미설치'}</span>
+      <span class="tag ${fac.elevator ? 'green' : ''}">1역사 1동선 엘리베이터 ${fac.elevator ? '가동' : '미설치'}</span>
+      <span class="tag ${fac.toilet ? 'green' : ''}">화장실·노후시설 ${fac.toilet ? '가동' : '미설치'}</span>
+      <span class="tag ${fac.signage ? 'green' : ''}">안내·환승 표지판 ${fac.signage ? '가동' : '미설치'}</span>
+      <span class="tag ${city.params.emergencyMode ? 'red' : ''}">비상경영 ${city.params.emergencyMode ? 'ON (−0.8%p/일)' : 'OFF'}</span>
+      <span class="tag ${(city.params.seniorFarePct || 0) > 0 ? 'red' : ''}">노약자 요금 ${city.params.seniorFarePct || 0}%</span>
+    </div>
+    <p class="dim" style="margin:8px 0 0;line-height:1.55;">※ 위 표는 매일 만족도를 갱신하는 evaluateDailySatisfaction 과 <strong>같은 단일 계산(computeSatisfactionDrivers)</strong>을 그대로 보여줍니다 — 표시된 항목의 합이 일변화와 일치합니다. 시설·연구 투자 효과는 설치 완료(가동 중)일 때만 반영됩니다. 게임오버는 없으며, 만족도 하락 시 민원 증가·지자체 보조금 감점만 적용됩니다.</p>`;
+}
+function openSatKpiModal() {
+  renderSatKpiModal();
+  const m = document.getElementById('modal-kpi-sat');
+  if (m) m.classList.add('show');
+}
+
+function setEmergencyMode(on) {
+  const city = curCity();
+  ensureFacilityState(city);
+  const next = !!on;
+  if (!!city.params.emergencyMode === next) return;
+  city.params.emergencyMode = next;
+  recomputeNetworkMetrics(); refreshUI();
+  renderFinKpiModal();
+  toast(next
+    ? '⚠ 비상경영 전환 — 운영비 −12% 대신 매일 만족도 −0.8%p · 민원 +2건/일이 누적됩니다'
+    : '일반경영 복귀 — 운영비 −12% 절감 효과 해제 · 일일 만족도/민원 패널티 해제');
+}
+function renderFinKpiModal() {
+  const city = curCity();
+  ensureFacilityState(city);
+  const body = document.getElementById('kpi-fin-body');
+  if (!body) return;
+  const fin = computeFinancials(city);
+  const norm = computeFinancials(city, false);
+  const emg = computeFinancials(city, true);
+  const emgOn = !!city.params.emergencyMode;
+  const savings = norm.totalOpex - emg.totalOpex;
+  const profitDelta = emg.netProfit - norm.netProfit;
+  const runOpex = fin.lineRows.reduce((a, r) => a + r.runOpex, 0);
+  const stationOpex = fin.lineRows.reduce((a, r) => a + r.stationOpex, 0);
+  const facilityMaint = (fin.maintCost || 0) + (fin.depotHaulCost || 0);
+  const recoveryShuttle = (fin.recoveryCost || 0) + (fin.shuttleCost || 0);
+  const incomeTotal = fin.netFare + fin.ancillaryRevenue + fin.namingRevenue + fin.subsidy + fin.interGovShare;
+  const expenseTotal = runOpex + stationOpex + facilityMaint + fin.peakPowerCharge + fin.investorShareTotal + recoveryShuttle;
+  const names = (city.stations || []).filter(s => s.naming);
+  const namingRevNow = names.reduce((a, s) => a + (s.naming.feeMonthly || 0), 0);
+  const namingRows = names.length
+    ? names.map(s => `<tr><td>${escapeHtml(stationNamingLabel(s, stationLabel(s.name)))}</td><td class="num" style="color:var(--positive);">+${formatMoney(s.naming.feeMonthly || 0)}/월</td></tr>`).join('')
+    : '<tr><td colspan="2" style="text-align:center;color:var(--text-sub);">계약된 역이 없습니다 — 역을 클릭한 뒤 [역명병기]에서 계약을 추가할 수 있습니다.</td></tr>';
+  const deltaCell = (d, invert) => {
+    if (Math.abs(d) < 1) return '<span class="dim">차이 없음</span>';
+    const good = invert ? d < 0 : d > 0;
+    const txt = invert
+      ? (d < 0 ? `−${formatMoney(Math.abs(d))} 절감` : `+${formatMoney(Math.abs(d))} 증가`)
+      : (d > 0 ? `+${formatMoney(Math.abs(d))}` : `−${formatMoney(Math.abs(d))}`);
+    return `<span class="${good ? 'sat-pos' : 'sat-neg'}">${txt}</span>`;
+  };
+  body.innerHTML = `
+    <div class="emg-pill" role="group" aria-label="경영 전략 선택">
+      <button type="button" class="emg-seg ${!emgOn ? 'on' : ''}" id="btn-emg-normal" data-emg="0" aria-pressed="${!emgOn}">일반경영</button>
+      <span class="emg-div" aria-hidden="true">|</span>
+      <button type="button" class="emg-seg emg ${emgOn ? 'on' : ''}" id="btn-emg-emergency" data-emg="1" aria-pressed="${emgOn}">비상경영</button>
+    </div>
+    <div class="emg-note ${emgOn ? 'on' : ''}">${emgOn
+      ? '⚠ 현재 <strong>비상경영</strong> 시행 중 — 운영비 −12% 절감 · 매일 만족도 −0.8%p · 민원 +2건/일 (아래 수치에 실시간 반영)'
+      : '현재 <strong>일반경영</strong> — 위 토글을 눌러 <strong>비상경영</strong>(운영비 −12% 절감 · 일 만족도 −0.8%p · 민원 +2건)과 비교하고 바로 전환할 수 있습니다.'}</div>
+    <div class="fin-compare">
+      <table class="kpi-table">
+        <thead><tr><th>항목</th><th class="num">일반경영</th><th class="num">비상경영</th><th class="num">차이</th></tr></thead>
+        <tbody>
+          <tr><td>월간 총지출 (운영비)</td><td class="num">${formatMoney(norm.totalOpex)}</td><td class="num">${formatMoney(emg.totalOpex)}</td><td class="num">${deltaCell(-savings, true)}</td></tr>
+          <tr><td>월간 순손익</td><td class="num ${norm.netProfit >= 0 ? 'sat-pos' : 'sat-neg'}">${formatMoney(norm.netProfit)}</td><td class="num ${emg.netProfit >= 0 ? 'sat-pos' : 'sat-neg'}">${formatMoney(emg.netProfit)}</td><td class="num">${deltaCell(profitDelta, false)}</td></tr>
+          <tr><td>일일 만족도 변화</td><td class="num">기준</td><td class="num sat-neg">−0.8%p/일</td><td class="num dim">트레이드오프</td></tr>
+          <tr><td>일일 민원</td><td class="num">기준</td><td class="num sat-neg">+2건/일</td><td class="num dim">트레이드오프</td></tr>
+        </tbody>
+      </table>
+      <div class="fin-save-line">비상경영 전환 시 <strong>월 지출 ${formatMoney(Math.max(0, savings))} 절감 (운영비 −12%)</strong> · <strong>월 순손익 ${profitDelta >= 0 ? '+' : '−'}${formatMoney(Math.abs(profitDelta))}</strong> · 대신 매일 만족도 −0.8%p · 민원 +2건</div>
+    </div>
+    <h4 class="kpi-h4">1) 이번 달 수입 내역 <span class="dim">(현재 ${emgOn ? '비상경영' : '일반경영'} 기준)</span></h4>
+    <table class="kpi-table"><tbody>
+      <tr><td>노선별 운임 수익 <span class="dim">(성인 정상운임 ${formatMoney(fin.grossFareFull)} → 연령별 배율 ×${fin.blendedFareMul.toFixed(3)})</span></td><td class="num sat-pos">+${formatMoney(fin.grossFare)}</td></tr>
+      ${fin.fareLoss > 0 ? `<tr><td>장애·재해 운임 손실</td><td class="num sat-neg">−${formatMoney(fin.fareLoss)}</td></tr>` : ''}
+      <tr><td>지자체·취약구 보조금${fin.satPenaltyPct > 0 ? ` <span class="sat-neg">(만족도 감점 −${fin.satPenaltyPct}%)</span>` : ''}</td><td class="num sat-pos">+${formatMoney(fin.subsidy)}</td></tr>
+      <tr><td>유상 역명병기 부대수익 <span class="dim">(${names.length}개 역)</span></td><td class="num sat-pos">+${formatMoney(fin.namingRevenue)}</td></tr>
+      <tr><td>역세권·환승 부대수익</td><td class="num sat-pos">+${formatMoney(fin.ancillaryRevenue)}</td></tr>
+      <tr><td>지자체 증회 비용 분담</td><td class="num sat-pos">+${formatMoney(fin.interGovShare)}</td></tr>
+      <tr class="total-row"><td>월 수입 합계</td><td class="num">${formatMoney(incomeTotal)}</td></tr>
+    </tbody></table>
+    <h4 class="kpi-h4">2) 이번 달 지출 내역</h4>
+    <table class="kpi-table"><tbody>
+      <tr><td>열차 운행비 <span class="dim">(노선별 일운행거리 × 량수 × 단가${fin.dtoOn ? ' · DTO −6% 반영' : ''})</span></td><td class="num sat-neg">−${formatMoney(runOpex)}</td></tr>
+      <tr><td>역 운영비 <span class="dim">(개통 역 ${fin.lineRows.reduce((a, r) => a + r.stations, 0)}개)</span></td><td class="num sat-neg">−${formatMoney(stationOpex)}</td></tr>
+      <tr><td>기지·유지보수 <span class="dim">(중정비 ${formatMoney(fin.maintCost)} + 입출고 회송 ${formatMoney(fin.depotHaulCost)})</span></td><td class="num sat-neg">−${formatMoney(facilityMaint)}</td></tr>
+      <tr><td>전력 피크 기본요금 <span class="dim">(피크 ${fin.peakPower.peakTrains}편성)</span></td><td class="num sat-neg">−${formatMoney(fin.peakPowerCharge)}</td></tr>
+      <tr><td>민자(BTO) 투자자 배분 <span class="dim">(월 운임 수익 30% · ${fin.btoLineCount}개 노선)</span></td><td class="num sat-neg">−${formatMoney(fin.investorShareTotal)}</td></tr>
+      <tr><td>재해·장애 복구 및 대체 셔틀 <span class="dim">(복구 ${formatMoney(fin.recoveryCost)} + 셔틀 ${formatMoney(fin.shuttleCost)})</span></td><td class="num sat-neg">−${formatMoney(recoveryShuttle)}</td></tr>
+      <tr class="total-row"><td>월 지출 합계</td><td class="num">${formatMoney(expenseTotal)}</td></tr>
+    </tbody></table>
+    <h4 class="kpi-h4">3) 월 순손익</h4>
+    <div class="fin-net ${fin.netProfit >= 0 ? 'pos' : 'neg'}">
+      <span>월 순손익 <span class="dim">= 수입 ${formatMoney(incomeTotal)} − 지출 ${formatMoney(expenseTotal)}</span></span>
+      <strong>${formatMoney(fin.netProfit)}</strong>
+    </div>
+    <h4 class="kpi-h4">4) 유상 역명병기 계약 현황</h4>
+    <div class="fin-naming">
+      <div class="fin-naming-sum"><strong>계약 역 ${names.length}곳</strong> · 월 총 수입 <strong style="color:var(--positive);">+${formatMoney(namingRevNow)}</strong> <span class="tag amber">시나리오 가정값</span></div>
+      <table class="kpi-table"><tbody>${namingRows}</tbody></table>
+      <p class="dim" style="margin:6px 0 0;line-height:1.5;">※ 지도에서 역을 클릭하면 열리는 팝오버의 <strong>[역명병기]</strong>(지자체·공공 / 대학·교육 / 기업·병원)에서 계약을 추가하거나 해지할 수 있습니다. 역명병기 수입은 민원·반발 리스크가 누적되니 [만족] 팝업과 함께 확인하세요.</p>
+    </div>
+    <p class="dim" style="margin:8px 0 0;line-height:1.55;">※ 모든 수치는 단일 재무 엔진(computeFinancials) 계산값이며 시나리오 가정값을 포함합니다. 비상경영은 운영비 −12% · 만족도 −0.8%p/일 · 민원 +2건/일이 실제 시뮬레이션에 반영됩니다.</p>`;
+}
+function openFinKpiModal() {
+  renderFinKpiModal();
+  const m = document.getElementById('modal-kpi-fin');
+  if (m) m.classList.add('show');
 }
 
 function refreshHazardTab() {
@@ -11558,6 +12416,7 @@ function loadJSON(file) {
           if (typeof v.params.youthSharePct !== 'number') v.params.youthSharePct = 10;
           if (typeof v.params.tagless !== 'boolean') v.params.tagless = false;
         }
+        ensureFacilityState(v);   // v3.6.3: 시설·연구 · 비상경영 상태 기본값 호환
         if (!v.assemblyBill || typeof v.assemblyBill !== 'object') v.assemblyBill = { cooldownUntilDay: 0, attempts: 0, lastResult: null };
         if (typeof v.autoIncidentTimer !== 'number') v.autoIncidentTimer = null;
         if (v.autoNotice === undefined) v.autoNotice = null;
@@ -11763,26 +12622,45 @@ function updateHoverState(x, y, clientX, clientY) {
 
 let pinchStartDist = 0, pinchStartScale = 0;
 
+/* v3.6.3: 캔버스 포인터 상태 기계 —
+   · 노선 건설 · 중간 역 삽입 · 지선 분기 · 역 삭제 · 차량기지 모드에서도
+     한 손가락/왼쪽 마우스 드래그(임계값: 터치 8px · 마우스 6px 초과)는 '지도 팬',
+     핀치·휠은 '확대/축소'로 항상 동작한다.
+   · 건설/편집(역 추가·연결 등)은 pointermove 가 임계값을 넘지 않은 '짧은 탭'의 pointerup 에서만 실행한다.
+   · 멀티터치(핀치) 중에는 절대 건설되지 않는다. */
 function bindCanvasEvents() {
   canvas.addEventListener('pointerdown', (e) => {
     if (e.pointerType) APP.pointerType = e.pointerType;   // v3.4.1: 터치 히트박스 판정용
-    canvas.setPointerCapture(e.pointerId);
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     const pt = getCanvasXY(e);
     APP.pointers.set(e.pointerId, pt);
     if (APP.pointers.size === 2) {
       const [p1, p2] = [...APP.pointers.values()];
       pinchStartDist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
       pinchStartScale = APP.pxPerDegLon;
-      APP.isPanning = false; APP.draggingStationId = null;
+      // v3.6.3: 핀치 시작 → 팬·건설 탭 후보 모두 취소 (핀치 중 실수로 역이 찍히지 않게)
+      APP.isPanning = false; APP.panStart = null; APP.draggingStationId = null; APP.dragBuildActive = false;
+      if (APP.pointerDown) { APP.pointerDown.moved = true; APP.pointerDown.panArmed = false; APP.pointerDown.stationDragArmed = false; }
+      canvas.classList.remove('dragging');
       return;
     }
+    if (APP.pointers.size > 2) { if (APP.pointerDown) APP.pointerDown.moved = true; return; }
     const city = curCity();
     updateHoverState(pt.x, pt.y, e.clientX, e.clientY);
-    // v3.4.1: 탭 선택은 더 넓은 tap 히트박스(터치 32~36px · 마우스 24px)로 한 번 더 확인 — 가장 가까운 역
-    if (!APP.hoveredStation) {
-      const tapSt = findNearBuiltStation(city, pt.x, pt.y, getStationHitRadius('tap'));
-      if (tapSt) APP.hoveredStation = tapSt;
+    // v3.6.3: 탭 판정용 역 히트 — 건설·편집 도구는 축소된 스냅 반경(터치 22 · 마우스 14), 선택·삭제는 편한 탭 반경 유지
+    let tapStation = APP.hoveredStation;
+    if (!tapStation || APP.tool === 'build') {
+      const kind = (APP.tool === 'select' || APP.tool === 'delete') ? 'tap' : 'snap';
+      const stNear = findNearBuiltStation(city, pt.x, pt.y, getStationHitRadius(kind));
+      if (stNear) tapStation = stNear;
     }
+    if (tapStation) APP.hoveredStation = tapStation;
+    APP.pointerDown = {
+      id: e.pointerId, x: pt.x, y: pt.y, startCamLat: APP.camLat, startCamLon: APP.camLon,
+      tool: APP.tool, button: e.button,
+      hoveredStationId: tapStation ? tapStation.id : null,
+      moved: false, panArmed: false, stationDragArmed: false
+    };
     if (e.button === 1 || e.button === 2) {
       APP.isPanning = true;
       APP.panStart = { x: pt.x, y: pt.y, camLat: APP.camLat, camLon: APP.camLon };
@@ -11795,9 +12673,8 @@ function bindCanvasEvents() {
           APP.draggingStationId = null;   // v3.2: 잠금 ON이면 클릭·탭으로 역이 절대 움직이지 않음
           refreshUI();
         } else {
-          APP.draggingStationId = APP.hoveredStation.id;
-          APP.stationDragStart = { lat: APP.hoveredStation.lat, lon: APP.hoveredStation.lon, wasOpen: APP.hoveredStation.buildProgress >= 1 };
-          pushUndo(); refreshUI();
+          // v3.6.3: 이동 잠금 OFF — 임계값을 넘은 뒤에만 실제 드래그 시작 (탭 시 미세 흔들림으로 역이 달라붙지 않게)
+          APP.pointerDown.stationDragArmed = true;
         }
       } else {
         const seg = findNearestSegment(city, pt.x, pt.y, getStationHitRadius('seg') - 4);
@@ -11807,9 +12684,11 @@ function bindCanvasEvents() {
         APP.panStart = { x: pt.x, y: pt.y, camLat: APP.camLat, camLon: APP.camLon };
         canvas.classList.add('dragging');
       }
-    } else if (APP.tool === 'build') {
-      APP.dragBuildActive = true;
-      if (APP.hoveredStation && !APP.buildAnchorStationId) APP.buildAnchorStationId = APP.hoveredStation.id;
+    } else {
+      // v3.6.3: 건설/편집 도구에서도 드래그 = 지도 이동. pointerdown 에서는 건설하지 않고,
+      //   pointermove 가 임계값을 넘으면 팬 시작(건설 취소) → 임계값 미만의 짧은 탭(pointerup)만 건설 실행.
+      APP.pointerDown.panArmed = true;
+      APP.dragBuildActive = (APP.tool === 'build');
     }
   });
 
@@ -11822,6 +12701,29 @@ function bindCanvasEvents() {
       const dist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
       APP.pxPerDegLon = Math.max(500, Math.min(60000, pinchStartScale * (dist / pinchStartDist)));
       return;
+    }
+    const pd = APP.pointerDown;
+    if (pd && pd.id === e.pointerId && !pd.moved) {
+      const dx = pt.x - pd.x, dy = pt.y - pd.y;
+      if (Math.hypot(dx, dy) > getDragThresholdPx()) {
+        pd.moved = true;
+        if (pd.panArmed && !APP.isPanning && !APP.draggingStationId) {
+          // v3.6.3: 건설/편집 도구 — 임계값 초과 → 팬 시작 (건설 탭 후보 취소)
+          APP.isPanning = true;
+          APP.panStart = { x: pd.x, y: pd.y, camLat: pd.startCamLat, camLon: pd.startCamLon };
+          APP.dragBuildActive = false;
+          canvas.classList.add('dragging');
+        } else if (pd.stationDragArmed && !APP.stationMoveLock) {
+          // v3.6.3: 선택 모드 역 드래그 — 임계값 초과 시에만 시작
+          const st0 = curCity().stations.find(s => s.id === pd.hoveredStationId);
+          if (st0) {
+            APP.draggingStationId = st0.id;
+            APP.stationDragStart = { lat: st0.lat, lon: st0.lon, wasOpen: st0.buildProgress >= 1 };
+            pushUndo();
+          }
+          pd.stationDragArmed = false;
+        }
+      }
     }
     if (APP.draggingStationId) {
       const st = curCity().stations.find(s => s.id === APP.draggingStationId);
@@ -11839,10 +12741,18 @@ function bindCanvasEvents() {
   const endPointer = (e) => {
     const pt = getCanvasXY(e);
     const wasMulti = APP.pointers.size >= 2;
+    const pd = APP.pointerDown && APP.pointerDown.id === e.pointerId ? APP.pointerDown : null;
     APP.pointers.delete(e.pointerId);
+    if (e.type === 'pointercancel') {
+      APP.dragBuildActive = false; APP.pointerDown = null;
+      APP.isPanning = false; APP.panStart = null; APP.draggingStationId = null; APP.stationDragStart = null;
+      canvas.classList.remove('dragging');
+      return;
+    }
     if (APP.draggingStationId) {
       const draggedId = APP.draggingStationId;
       APP.draggingStationId = null;
+      APP.pointerDown = null;
       const c2 = curCity();
       const st2 = c2.stations.find(s => s.id === draggedId);
       const ds = APP.stationDragStart;
@@ -11872,11 +12782,18 @@ function bindCanvasEvents() {
       recomputeNetworkMetrics(); refreshUI();
       return;
     }
-    if (APP.isPanning) { APP.isPanning = false; APP.panStart = null; canvas.classList.remove('dragging'); return; }
+    if (APP.isPanning) {
+      APP.isPanning = false; APP.panStart = null; APP.pointerDown = null; APP.dragBuildActive = false;
+      canvas.classList.remove('dragging'); return;
+    }
+    const moved = !!(pd && pd.moved);
+    APP.dragBuildActive = false;
+    APP.pointerDown = null;
     if (wasMulti || e.button === 1 || e.button === 2) return;
+    // v3.6.3: 드래그(팬)로 팬 상태가 끝났거나 임계값을 넘었다면 절대 건설하지 않는다
+    if (moved) return;
     const city = curCity(), ll = screenToLL(pt.x, pt.y);
-    if (APP.tool === 'build' && APP.dragBuildActive) {
-      APP.dragBuildActive = false;
+    if (APP.tool === 'build') {
       handleBuildTap(ll.lat, ll.lon, pt.x, pt.y);
     } else if (APP.tool === 'insert') {
       const seg = findNearestSegment(city, pt.x, pt.y, getStationHitRadius('seg') + 2);
@@ -11944,12 +12861,7 @@ function bindUIEvents() {
   }));
   document.getElementById('btn-create-line').addEventListener('click', () => {
     createLine(document.getElementById('new-line-name').value, document.getElementById('new-line-mode').value, APP.newLineColor);
-    const c = curCity();
-    const presets = getLinePresets(c.id);
-    const used = new Set(c.lines.map(l => l.name));
-    let nextIdx = presets.findIndex(p => !used.has(p.name));
-    if (nextIdx < 0) nextIdx = (APP.newLinePresetIdx + 1) % presets.length;
-    applyLinePreset(c, nextIdx, true);
+    autoPickNewLineColor(curCity());   // v3.6.3: 다음 새 노선은 기존 노선이 쓰지 않는 첫 색상으로 자동 추천
   });
   document.getElementById('btn-close-loop').addEventListener('click', closeSelectedLineLoop);
 
@@ -11999,6 +12911,8 @@ function bindUIEvents() {
     city.satisfaction = SAT_START; city.complaints = 0; city.satTrend = 0;
     city.assemblyBill = { cooldownUntilDay: 0, attempts: 0, lastResult: null };   // v3.6.2: 국회 건의 상태 초기화
     if (city.params) city.params.tagless = false;                                 // v3.6.2: 태그리스 개찰구 초기화
+    city.facilities = {}; city.facilityInstalls = {};                             // v3.6.3: 시설·연구 상태 초기화
+    if (city.params) city.params.emergencyMode = false;                           // v3.6.3: 비상경영 초기화
     city.devZones = []; city.devSeq = 1; city.nextDevDay = APP.simDay + 6; city._devGap = 6;
     Object.values(CITIES).forEach(c => ensureMaintState(c));
     city.nextDevDay = APP.simDay + 6;
@@ -12166,7 +13080,21 @@ function bindUIEvents() {
     document.querySelectorAll('.speed-group button').forEach(x => x.classList.toggle('active', x === b));
   }));
 
-  document.getElementById('kpi-profit').addEventListener('click', openPnLModal);
+  // v3.6.3: KPI 칩 클릭 → 만족 % 팝업 / 월 손익(일반|비상경영) 팝업
+  document.getElementById('kpi-profit').addEventListener('click', openFinKpiModal);
+  document.getElementById('kpi-profit').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFinKpiModal(); } });
+  const kpiSatEl = document.getElementById('kpi-sat');
+  if (kpiSatEl) {
+    kpiSatEl.addEventListener('click', openSatKpiModal);
+    kpiSatEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSatKpiModal(); } });
+  }
+  const finKpiBody = document.getElementById('kpi-fin-body');
+  if (finKpiBody) finKpiBody.addEventListener('click', (e) => {
+    const emgBtn = e.target.closest && e.target.closest('[data-emg]');
+    if (emgBtn) setEmergencyMode(emgBtn.dataset.emg === '1');
+  });
+  const tipCloseBtn = document.getElementById('btn-tip-close');
+  if (tipCloseBtn) tipCloseBtn.addEventListener('click', hideTipCard);
   document.getElementById('btn-open-pnl').addEventListener('click', openPnLModal);
   document.getElementById('btn-undo').addEventListener('click', performUndo);
   document.getElementById('btn-save-json').addEventListener('click', saveJSON);
@@ -12352,8 +13280,19 @@ function bindUIEvents() {
       renderAssemblyModal();
     });
     // v3.6.2: 태그리스 개찰구 토글
-    const tagBtn = document.getElementById('btn-toggle-tagless');
-    if (tagBtn) tagBtn.addEventListener('click', applyTaglessToggle);
+    // v3.6.3: 시설·연구 탭 — 동적 카드(첫 렌더에 생성)에 위임 이벤트 연결
+    const facTab = document.getElementById('tab-facility');
+    if (facTab) facTab.addEventListener('click', (e) => {
+      const tgt = e.target;
+      if (!(tgt && tgt.closest)) return;
+      const instBtn = tgt.closest('[data-fac-instant]');
+      if (instBtn) { forceCompleteFacility(instBtn.dataset.facInstant); return; }
+      if (tgt.closest('#btn-toggle-tagless')) { applyTaglessToggle(); return; }
+      const startBtn = tgt.closest('[data-fac-start]');
+      if (startBtn) { startFacilityInstall(startBtn.dataset.facStart); return; }
+      const cbtcBtn = tgt.closest('[data-fac-cbtc-line]');
+      if (cbtcBtn) { const l = curCity().lines.find(x => x.id === cbtcBtn.dataset.facCbtcLine); if (l) toggleCbtc(l); return; }
+    });
   }
   document.getElementById('chk-settlement-popup').addEventListener('change', (e) => { APP.settlementAutoPopup = e.target.checked; });
   document.getElementById('btn-settle-disable').addEventListener('click', () => {
@@ -12558,6 +13497,7 @@ function loadFromLocalStorage() {
         if (typeof v.params.youthSharePct !== 'number') v.params.youthSharePct = 10;
         if (typeof v.params.tagless !== 'boolean') v.params.tagless = false;
       }
+      ensureFacilityState(v);   // v3.6.3: 시설·연구 · 비상경영 상태 기본값 호환
       if (!v.assemblyBill || typeof v.assemblyBill !== 'object') v.assemblyBill = { cooldownUntilDay: 0, attempts: 0, lastResult: null };
       if (Array.isArray(v.lines)) v.lines.forEach(l => { normalizeLineTrains(l); ensureLinePlanState(v, l); });   // v3.5.2: 구버전 저장 호환
       CITIES[k] = Object.assign(CITIES[k], v);
@@ -12575,6 +13515,8 @@ function loadFromLocalStorage() {
 
 function init() {
   APP._restoredFromSave = loadFromLocalStorage();
+  APP.tipHidden = readTipHidden();   // v3.6.3: 팁 카드 닫힘 상태 복원
+  if (window.innerWidth <= 600) APP.toolsCollapsed = true;   // v3.6.3: 폰에서는 보기 도구 접힘으로 시작 (건설 모드 지도 작업 영역 확보)
   bindUIEvents();
   bindCanvasEvents();
   window.addEventListener('beforeunload', saveToLocalStorage);
@@ -12589,6 +13531,15 @@ function init() {
 /* v3.6: E2E 검증용 읽기 전용 스냅샷 (게임 상태를 바꾸지 않음) */
 window.__simDebug = {
   llToScreen: (lat, lon) => llToScreen(lat, lon),
+  cam: () => ({ lat: APP.camLat, lon: APP.camLon, pxPerDegLon: APP.pxPerDegLon }),
+  eventState: () => { const c = curCity(); return { idx: c._eventIdx || 0, pending: c._pendingEvent || null, nextDay: c._nextEventDay || 0 }; },
+  pendingBuild: () => (APP.pendingBuild ? { type: APP.pendingBuild.type, name: APP.pendingBuild.name, lat: APP.pendingBuild.lat, lon: APP.pendingBuild.lon } : null),
+  guideState: () => {
+    const c = curCity();
+    const l = getSelectedLine() || c.lines[c.lines.length - 1] || null;
+    return { tool: APP.tool, lineCount: c.lines.length, selStops: l ? l.stops.length : 0, selectedLineId: l ? l.id : null, hasFeasBtn: !!document.querySelector('#line-list [data-feas-apply]') };
+  },
+  showTip: () => showTipCard(),
   osmInfo: () => ({ showOsm: APP.showOsm, osmBlocked: !!APP.osmBlocked, tilesOk: Array.from(osmTiles.values()).filter(t => t.status === 'ok').length, tilesTotal: osmTiles.size, heatmapMode: APP.heatmapMode, viewMode: APP.viewMode }),
   heatOverlayColor: (mode, t) => cellHeatOverlayColor(mode, t),
   snapshot: () => {
@@ -12599,7 +13550,12 @@ window.__simDebug = {
       newLineFunding: APP.newLineFunding, simDay: APP.simDay, simMinutes: APP.simMinutes, speed: APP.speed,
       budget: c.budget, dailyRiders: c.dailyRiders, selectedLineId: APP.selectedLineId, tool: APP.tool,
       satisfaction: Math.round(c.satisfaction ?? 0), complaints: Math.round(c.complaints || 0),
-      params: { fare: c.params.fare, freeRidePct: c.params.freeRidePct, childFarePct: c.params.childFarePct ?? 50, youthFarePct: c.params.youthFarePct ?? 80, seniorFarePct: c.params.seniorFarePct ?? 0, childSharePct: c.params.childSharePct ?? 5, youthSharePct: c.params.youthSharePct ?? 10, tagless: !!c.params.tagless },
+      params: { fare: c.params.fare, freeRidePct: c.params.freeRidePct, childFarePct: c.params.childFarePct ?? 50, youthFarePct: c.params.youthFarePct ?? 80, seniorFarePct: c.params.seniorFarePct ?? 0, childSharePct: c.params.childSharePct ?? 5, youthSharePct: c.params.youthSharePct ?? 10, tagless: !!c.params.tagless, emergencyMode: !!(c.params && c.params.emergencyMode) },
+      facilities: Object.assign({}, c.facilities || {}),
+      facilityInstalls: Object.assign({}, c.facilityInstalls || {}),
+      emergencyMode: !!(c.params && c.params.emergencyMode),
+      naming: { count: (c.stations || []).filter(s => s.naming).length, revenue: (c.stations || []).filter(s => s.naming).reduce((a, s) => a + (s.naming.feeMonthly || 0), 0) },
+      satDrivers: computeSatisfactionDrivers(c),
       xfer: { count: c.xferCongCount || 0, stations: c.stations.filter(s => s.isTransfer && s.xferCong > 0).map(s => ({ id: s.id, name: s.name, xferCong: s.xferCong })) },
       assembly: { cooldownUntilDay: (c.assemblyBill && c.assemblyBill.cooldownUntilDay) || 0, attempts: (c.assemblyBill && c.assemblyBill.attempts) || 0, lastResult: (c.assemblyBill && c.assemblyBill.lastResult) || null },
       mapUi: { modeBuilding: document.getElementById('map-wrap').classList.contains('mode-building'), subOpen: document.getElementById('build-dock').classList.contains('sub-open'), pillShown: document.getElementById('build-mode-pill').classList.contains('show') },
@@ -12609,7 +13565,7 @@ window.__simDebug = {
         stops: l.stops.map(st => ({ sid: st.stationId, status: st.status, planKm: st.planKm || 0, planCost: st.planCost || 0 })),
         compShare: l.compShare != null ? l.compShare : null, compGroups: l.compGroups || [], compStopCount: l.compStopCount || 0,
         dailyRiders: l.dailyRiders || 0, lengthKm: l.lengthKm || 0, effectiveSpeed: l.effectiveSpeed, effectiveFare: getLineEffectiveFare(c, l),
-        assignedTrains: l.assignedTrains || 0
+        assignedTrains: l.assignedTrains || 0, sigCbtc: !!l.sigCbtc, color: l.color
       })),
       stations: c.stations.map(s => ({ id: s.id, name: s.name, lat: s.lat, lon: s.lon, planned: !!s.planned, buildProgress: s.buildProgress,
         compShare: s.compShare != null ? s.compShare : null, compByLine: s.compByLine || [], dailyRiders: s.dailyRiders || 0 })),
@@ -12618,6 +13574,8 @@ window.__simDebug = {
         btoLineCount: fin.btoLineCount, compCity: fin.compCity, compOn: fin.compOn, compAvgShare: fin.compAvgShare, compRowsCount: fin.compRowsCount,
         effectiveFreePct: fin.effectiveFreePct, blendedFareMul: fin.blendedFareMul, grossFareFull: fin.grossFareFull, childDiscount: fin.childDiscount, youthDiscount: fin.youthDiscount,
         satisfaction: fin.satisfaction, complaints: fin.complaints,
+        recoveryCost: fin.recoveryCost, peakPowerCharge: fin.peakPowerCharge, maintCost: fin.maintCost, depotHaulCost: fin.depotHaulCost, shuttleCost: fin.shuttleCost,
+        ancillaryRevenue: fin.ancillaryRevenue, namingRevenue: fin.namingRevenue, subsidy: fin.subsidy, interGovShare: fin.interGovShare, emergencyMode: fin.emergencyMode,
         lineRows: fin.lineRows.map(r => ({ id: r.id, funding: r.funding, fareRevenue: r.fareRevenue, investorShare: r.investorShare, fareRevenueNet: r.fareRevenueNet,
           totalOpex: r.totalOpex, dailyRiders: r.dailyRiders, compShare: r.compShare })) }
     };
@@ -12631,7 +13589,7 @@ init();
 /* ==== v3.6.1: 첫 실행 3단계 튜토리얼 + 상단 [?] 도움말 버튼 ==== */
 (() => {
   'use strict';
-  const TUT_KEY = 'subway_sim_v3_6_2_tut_seen';
+  const TUT_KEY = 'subway_sim_v3_6_3_tut_seen';
   const TUT_TOTAL = 3;
   const TUT_TITLES = { 1: '이걸로 뭘 알 수 있나요?', 2: '노약자·취약지역 보는 법', 3: '연결 순서 & 방식 차이' };
 
@@ -12728,13 +13686,338 @@ init();
   nextBtn.addEventListener('click', () => { if (step < TUT_TOTAL) { step++; renderStep(); } });
   startBtn.addEventListener('click', () => closeTutorial('start'));
   skipBtn.addEventListener('click', () => closeTutorial('skip'));
+  // v3.6.3: [따라 해 보기 ▶] — 튜토리얼을 닫고 6단계 따라 누르기 가이드 시작 (다시 보지 않기로 저장)
+  const guideBtn = document.getElementById('tut-guide-start');
+  if (guideBtn) guideBtn.addEventListener('click', () => {
+    writeSeen();
+    modal.classList.remove('show');
+    if (typeof window.__v363StartGuide === 'function') window.__v363StartGuide();
+  });
   // 바깥(백드롭) 클릭 닫기 — 기존 공통 백드롭 핸들러도 show를 떼지만, 여기서 플래그·포커스 복귀까지 처리
   modal.addEventListener('click', (e) => { if (e.target === modal) closeTutorial('backdrop'); });
-  if (helpBtn) helpBtn.addEventListener('click', () => { openTutorial(); });
+  if (helpBtn) helpBtn.addEventListener('click', () => { openTutorial(); if (window.__simDebug && typeof window.__simDebug.showTip === 'function') window.__simDebug.showTip(); });  // v3.6.3: ? 도움말로 숨긴 팁 카드 다시 보기
 
   renderStep();
   // 첫 접속(플래그 없음)이면 첫 렌더 뒤 자동으로 1회 열기
   setTimeout(() => { if (!readSeen() && !isOpen()) openTutorial(); }, 60);
+})();
+</script>
+<script>
+/* ==== v3.6.3: 따라 누르기 가이드 — 6단계 인터랙티브 스포트라이트 워크스루 ====
+   · 비차단: 전체 오버레이는 pointer-events:none, 하이라이트 대상 버튼은 실제로 눌러진다.
+   · [건너뛰기] · Esc 로 언제든 즉시 종료. [이전]/[다음]으로 자유롭게 이동 가능. */
+(() => {
+  'use strict';
+  const root = document.getElementById('walkthrough');
+  if (!root) return;
+  const spot = document.getElementById('wt-spot');
+  const card = document.getElementById('wt-card');
+  const badgeEl = document.getElementById('wt-step-badge');
+  const titleEl = document.getElementById('wt-title');
+  const bodyEl = document.getElementById('wt-body');
+  const congratsEl = document.getElementById('wt-congrats');
+  const prevBtn = document.getElementById('wt-prev');
+  const nextBtn = document.getElementById('wt-next');
+  const skipBtn = document.getElementById('wt-skip');
+  const TOTAL = 6;
+
+  const STEPS = [
+    {
+      title: '① 노선 만들기 — 오른쪽 [+ 노선 추가하고 건설 시작]',
+      target: () => document.getElementById('btn-create-line'),
+      place: ['left', 'top', 'bottom', 'right'],
+      html: `<div class="wt-sec"><span class="wt-tag">무엇을 하나요</span> 오른쪽 <strong>[노선·설계]</strong> 탭에서 노선 이름과 열차 시스템(중전철·경전철·트램·GTX)을 고른 뒤 <strong>[+ 노선 추가하고 건설 시작]</strong>을 누르면 새 노선이 만들어집니다.</div>
+        <div class="wt-sec"><span class="wt-tag">왜 중요한가요</span> 실제 노선 프리셋(공식 이름·색상)을 고르거나 색상 칩·<strong>직접 색상 선택(컬러 피커)</strong>으로 내 색을 정할 수 있고, <strong>공영(서울교통공사형)</strong>과 <strong>민자(BTO형: 초기 부담 50%↓ · 운임 수익 30% 배분)</strong> 중 무엇으로 지을지가 첫 번째 판단입니다. 새 노선 색은 기존 노선과 겹치지 않는 색으로 <strong>자동 추천</strong>됩니다.</div>
+        <div class="wt-sec wt-do"><span class="wt-tag do">직접 해 보기</span> 오른쪽의 <strong>[+ 노선 추가하고 건설 시작]</strong> 버튼을 눌러 보세요. 누르면 자동으로 다음 단계로 넘어갑니다.</div>
+        <div class="wt-tip">팁 · 이름을 비워 두면 '신규 N호선'으로 자동 생성됩니다.</div>`
+    },
+    {
+      title: '② 건설 모드 켜기 — 왼쪽 아래 [노선 건설] 아이콘 타일',
+      target: () => document.getElementById('btn-dock-build'),
+      place: ['right', 'top', 'bottom'],
+      html: `<div class="wt-sec"><span class="wt-tag">무엇을 하나요</span> 왼쪽 아래 아이콘 타일 <strong>[노선 건설]</strong>을 누르면 지도에 파란 테두리(블루프린트 모드)와 상단 모드 배지가 켜지고, 보조 도구 <strong>중간 역 삽입 · 지선 분기 · 역 삭제 · 차량기지 · 역 이동 잠금 · 펜 떼기</strong>가 펼쳐집니다.</div>
+        <div class="wt-sec"><span class="wt-tag">왜 중요한가요</span> 건설 모드에서는 지도 탭이 '역 추가'로 바뀌므로, 지금이 설계 모드인지 색·배지로 구분해야 실수로 편집하지 않습니다. <strong>예타 심사 ON/OFF</strong>는 상단 지도 도구 막대로 옮겨졌습니다.</div>
+        <div class="wt-sec wt-do"><span class="wt-tag do">직접 해 보기</span> 왼쪽 아래 <strong>[노선 건설]</strong> 타일을 누르세요. 건설 모드가 켜지면 자동으로 다음 단계로 넘어갑니다.</div>
+        <div class="wt-tip">팁 · 상단 모드 배지의 [완료] 또는 Esc 로 언제든 선택·이동으로 돌아옵니다.</div>`
+    },
+    {
+      title: '③ 지도 이동 & 역 2개 찍기 — 드래그는 이동, 짧은 탭은 역 추가',
+      target: () => document.getElementById('map-wrap'),
+      custom: (rect, box) => {
+        const { vw, ch } = box || {};
+        const tools = document.getElementById('map-tools-float');
+        const tr = tools ? tools.getBoundingClientRect() : null;
+        const pill = document.getElementById('build-mode-pill');
+        const pr = (pill && getComputedStyle(pill).display !== 'none') ? pill.getBoundingClientRect() : null;
+        // v3.6.3: 폰은 카드를 맨 위에 띄워 지도 자유 영역(모드 필 아래~독 위)을 비운다
+        if (window.innerWidth <= 600) return { left: rect.left + 6, top: 8 };
+        const top = Math.max(tr ? tr.bottom : rect.top, pr ? pr.bottom : 0) + 10;
+        return { left: rect.left + 12, top: Math.min(top, rect.bottom - 120) };
+      },
+      html: `<div class="wt-sec"><span class="wt-tag">무엇을 하나요</span> 건설 모드에서도 <strong>한 손가락(마우스) 드래그 = 지도 이동</strong>, <strong>핀치·휠 = 확대·축소</strong>가 항상 됩니다. <strong>짧게 탭</strong>하면 그 자리에 역이 계획(점선)으로 추가됩니다.</div>
+        <div class="wt-sec"><span class="wt-tag">왜 중요한가요</span> 멀리 떨어진 역까지 한 화면에 담기 어려워 팬·줌이 먼저이고, 배경의 <strong>취약지수(고령↑·역밀도↓)</strong> 음영이 진한 곳은 역이 부족한 고령·취약 지역입니다. 드래그 중에는 역이 찍히지 않고, <strong>아주 가까운 기존 역에만 살짝 붙는 스냅</strong>이 적용됩니다.</div>
+        <div class="wt-sec wt-do"><span class="wt-tag do">직접 해 보기</span> 지도를 끌어 원하는 위치로 옮긴 뒤, 서로 다른 두 곳을 <strong>짧게 탭</strong>해 역 2개를 이어 보세요. (미리보기 바가 뜨면 같은 곳을 다시 탭하거나 [건설 확정]) 계획 역이 2개가 되면 자동으로 다음 단계로 넘어갑니다.</div>
+        <div class="wt-tip">팁 · 연결을 끊고 새로 시작하려면 [펜 떼기] 또는 Esc. 끌다가 손을 떼면 역이 찍히지 않습니다.</div>`
+    },
+    {
+      title: '④ 예타 신청 (기재부·KDI) — [📋 예타 신청]과 10~15일 심사',
+      target: () => document.querySelector('#line-list [data-feas-apply]') || document.getElementById('line-list'),
+      place: ['left', 'top', 'bottom'],
+      html: `<div class="wt-sec"><span class="wt-tag">무엇을 하나요</span> 노선 카드의 <strong>[📋 예타 신청]</strong>을 누르면 기획재정부(기재부)·KDI 심사가 <strong>10~15일</strong> 진행되고([⚡ 즉시 결과 보기]로 건너뛰기 가능), <strong>B/C(편익/비용)·AHP</strong> 결과에 따라 통과·조건부·면제·보류가 갈립니다.</div>
+        <div class="wt-sec"><span class="wt-tag">왜 중요한가요</span> 통과·면제 시 국비·지자체 보조금을 뺀 <strong>내 부담금만 일괄 차감</strong>되어 전 구간이 착공되고, 시뮬레이션 시간이 흐르면 완공·개통합니다. 상단 <strong>배속 1×/3×</strong>로 시간을 흘려보내세요.</div>
+        <div class="wt-sec wt-do"><span class="wt-tag do">확인해 보기</span> 오른쪽 노선 카드의 <strong>[📋 예타 신청]</strong> 버튼 위치를 확인하세요. (아직 역이 2개 미만이면 버튼 대신 계획 안내가 보입니다)</div>
+        <div class="wt-tip">팁 · 심사 중 역을 추가·삭제하면 심사가 취소되니 설계를 먼저 마치고 신청하세요.</div>`
+    },
+    {
+      title: '⑤ 시설·연구 (6번째 탭) — 태그리스·CBTC·PSD·엘리베이터 등',
+      target: () => document.querySelector('.tab-btn[data-tab="facility"]'),
+      place: ['bottom', 'left', 'top'],
+      html: `<div class="wt-sec"><span class="wt-tag">무엇을 하나요</span> 오른쪽 6번째 탭 <strong>[시설·연구]</strong>에서는 <strong>태그리스 개찰구 · CBTC 신호체계 · 스크린도어(PSD) · 무인운전(DTO) · 교통약자 엘리베이터(1역사 1동선) · 화장실·노후시설 리모델링 · 안내·환승 표지판</strong>에 1회 투자합니다.</div>
+        <div class="wt-sec"><span class="wt-tag">왜 중요한가요</span> 각 투자는 <strong>설치 기간(2~15일)</strong>이 시뮬레이션 일수(1×/3×)에 따라 진행되고([⚡ 즉시 완료] 가능), 완료되면 만족도·환승 혼잡·운영비·장애 위험이 실제 계산에 반영됩니다. 예: 엘리베이터는 장애인 이동권 시위 발생 확률을 75% 낮춥니다.</div>
+        <div class="wt-sec wt-do"><span class="wt-tag do">직접 해 보기</span> 오른쪽 탭 막대의 <strong>[시설·연구]</strong> 탭을 눌러 목록을 확인해 보세요.</div>
+        <div class="wt-tip">팁 · 금액·효과는 시나리오 가정값이며, 카드의 [가동 중] 배지로 설치 완료 여부를 확인합니다.</div>`
+    },
+    {
+      title: '⑥ 만족 % & 월 손익 점검 — 상단 KPI 칩 클릭',
+      rect: () => {
+        const a = document.getElementById('kpi-sat'), b = document.getElementById('kpi-profit');
+        if (!a || !b) return null;
+        const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+        if (ra.width < 2 || rb.width < 2) return null;
+        const l = Math.min(ra.left, rb.left), t = Math.min(ra.top, rb.top), r = Math.max(ra.right, rb.right), bo = Math.max(ra.bottom, rb.bottom);
+        return { left: l, top: t, right: r, bottom: bo, width: r - l, height: bo - t };
+      },
+      place: ['bottom', 'top', 'left', 'right'],
+      html: `<div class="wt-sec"><span class="wt-tag">무엇을 하나요</span> 상단 <strong>[만족]</strong> 칩을 누르면 기본 추세·혼잡·요금 정책·태그리스·시설 투자·장애·비상경영·취약구·민원까지 <strong>만족도 요인의 실시간 분해</strong>가 열립니다.</div>
+        <div class="wt-sec"><span class="wt-tag">왜 중요한가요</span> <strong>[월 손익]</strong> 칩을 누르면 맨 위 <strong>일반경영 | 비상경영</strong> 토글로 월 지출·순손익 절감액과 만족도·민원 트레이드오프를 나란히 비교하고, 수입·지출 내역과 <strong>유상 역명병기 계약 현황</strong>을 확인할 수 있습니다.</div>
+        <div class="wt-sec wt-do"><span class="wt-tag do">직접 해 보기</span> 상단 <strong>[만족]</strong> 또는 <strong>[월 손익]</strong> 칩을 눌러 팝업을 열어 보세요. 확인했으면 [다음]을 누르세요.</div>
+        <div class="wt-tip">팁 · 비상경영은 운영비 −12% 대신 매일 만족도 −0.8%p · 민원 +2건이 쌓입니다. 역을 클릭하면 [역명병기]로 부대수익 계약을 추가·해지할 수 있습니다.</div>`
+    }
+  ];
+
+  let step = 0;
+  let active = false;
+  let tickTimer = null;
+  let step4Congrats = false;
+  let step2EntryTool = 'select';
+  let step3EnteredAt = 0;
+  let step3EntryStops = 0;
+  let step3AutoFired = false;
+
+  function guideState() {
+    try { return (window.__simDebug && window.__simDebug.guideState) ? window.__simDebug.guideState() : {}; } catch (e) { return {}; }
+  }
+  function ensureSidebarOpen() {
+    const sb = document.getElementById('sidebar');
+    if (sb && sb.classList.contains('collapsed')) {
+      const tg = document.getElementById('sidebar-toggle');
+      if (tg) tg.click();
+    }
+  }
+  function ensureSidebarCollapsed() {
+    const sb = document.getElementById('sidebar');
+    if (sb && !sb.classList.contains('collapsed') && window.innerWidth <= 960) {
+      const tg = document.getElementById('sidebar-toggle');
+      if (tg) tg.click();
+    }
+  }
+  function ensureVisibleForStep(i) {
+    if (i === 0 || i === 3) {
+      ensureSidebarOpen();
+      const tab = document.querySelector('.tab-btn[data-tab="design"]');
+      if (tab && !tab.classList.contains('active')) tab.click();
+    } else if (i === 4) {
+      ensureSidebarOpen();
+    } else if (i === 1 || i === 2) {
+      // v3.6.3: 종은 화면에서 2·3단계(독 타일·지도)는 사이드바 오버레이를 접어 지도가 보이게 함
+      ensureSidebarCollapsed();
+    }
+  }
+  function rectOfEl(el) {
+    if (!el) return null;
+    if (!el.getClientRects || !el.getClientRects().length) return null;
+    try { el.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) {}
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return null;
+    return r;
+  }
+  function getStepRect(i) {
+    const st = STEPS[i];
+    if (!st) return null;
+    if (st.rect) { try { return st.rect(); } catch (e) { return null; } }
+    const el = st.target ? st.target() : null;
+    return rectOfEl(el);
+  }
+  function applySpot(rect) {
+    const pad = 6;
+    spot.style.display = 'block';
+    const l = Math.max(2, rect.left - pad), t = Math.max(2, rect.top - pad);
+    spot.style.left = l + 'px';
+    spot.style.top = t + 'px';
+    spot.style.width = Math.max(10, Math.min(window.innerWidth - 4, rect.width + pad * 2)) + 'px';
+    spot.style.height = Math.max(10, Math.min(window.innerHeight - 4, rect.height + pad * 2)) + 'px';
+  }
+  function placeCard(rect, i) {
+    const vw = window.innerWidth, vh = window.innerHeight, m = 8, gap = 10;
+    const cw = Math.min(vw - m * 2, card.offsetWidth), ch = card.offsetHeight;
+    const clampXY = (x, y) => ({ left: Math.max(m, Math.min(vw - m - cw, x)), top: Math.max(m, Math.min(vh - m - ch, y)) });
+    const st = STEPS[i] || {};
+    const target = { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom };
+    const overlapArea = (a, b) => {
+      const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      return (w > 0 && h > 0) ? w * h : 0;
+    };
+    if (st.custom) {
+      const c = st.custom(rect, { cw, ch, vw, vh });
+      if (c) { const p = clampXY(c.left, c.top); card.style.left = Math.round(p.left) + 'px'; card.style.top = Math.round(p.top) + 'px'; return; }
+    }
+    const midX = rect.left + rect.width / 2 - cw / 2, midY = rect.top + rect.height / 2 - ch / 2;
+    const C = {
+      bottom: { left: midX, top: rect.bottom + gap },
+      top: { left: midX, top: rect.top - gap - ch },
+      right: { left: rect.right + gap, top: midY },
+      left: { left: rect.left - gap - cw, top: midY },
+      rightBottom: { left: rect.right + gap, top: rect.bottom - ch },
+      rightTop: { left: rect.right + gap, top: rect.top },
+      leftBottom: { left: rect.left - gap - cw, top: rect.bottom - ch },
+      leftTop: { left: rect.left - gap - cw, top: rect.top },
+      topLeft: { left: rect.left, top: rect.top - gap - ch },
+      topRight: { left: rect.right - cw, top: rect.top - gap - ch },
+      bottomLeft: { left: rect.left, top: rect.bottom + gap },
+      bottomRight: { left: rect.right - cw, top: rect.bottom + gap },
+      topClamp: { left: Math.max(m, Math.min(vw - m - cw, midX)), top: rect.top - gap - ch },
+      bottomClamp: { left: Math.max(m, Math.min(vw - m - cw, midX)), top: rect.bottom + gap },
+      rightClamp: { left: rect.right + gap, top: Math.max(m, Math.min(vh - m - ch, midY)) },
+      leftClamp: { left: rect.left - gap - cw, top: Math.max(m, Math.min(vh - m - ch, midY)) },
+      vpTopRight: { left: vw - m - cw, top: m },
+      vpTopLeft: { left: m, top: m },
+      vpRightMid: { left: vw - m - cw, top: (vh - ch) / 2 },
+      vpBottomCenter: { left: (vw - cw) / 2, top: vh - m - ch },
+      vpBottomRight: { left: vw - m - cw, top: vh - m - ch },
+      vpTopCenter: { left: (vw - cw) / 2, top: m }
+    };
+    const fits = (c) => c && c.left >= m && c.left + cw <= vw - m && c.top >= m && c.top + ch <= vh - m;
+    const order = (st.place || ['bottom', 'top', 'left', 'right']).concat(['topClamp', 'bottomClamp', 'rightClamp', 'leftClamp', 'rightBottom', 'rightTop', 'leftBottom', 'leftTop', 'topLeft', 'topRight', 'bottomLeft', 'bottomRight', 'vpTopRight', 'vpTopLeft', 'vpRightMid', 'vpBottomCenter', 'vpBottomRight', 'vpTopCenter']);
+    const seen = new Set();
+    let best = null, bestOv = Infinity;
+    for (const k of order) {
+      if (seen.has(k) || !C[k]) continue;
+      seen.add(k);
+      const c = C[k];
+      if (!fits(c)) continue;
+      const ov = overlapArea({ left: c.left, top: c.top, right: c.left + cw, bottom: c.top + ch }, target);
+      if (ov === 0) { card.style.left = Math.round(c.left) + 'px'; card.style.top = Math.round(c.top) + 'px'; return; }
+      if (ov < bestOv) { bestOv = ov; best = c; }
+    }
+    const fb = best || { left: (vw - cw) / 2, top: vh - m - ch };
+    const p = clampXY(fb.left, fb.top);
+    card.style.left = Math.round(p.left) + 'px'; card.style.top = Math.round(p.top) + 'px';
+  }
+  function positionCenterCard() {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const cw = card.offsetWidth, ch = card.offsetHeight;
+    card.style.left = Math.max(8, Math.round((vw - cw) / 2)) + 'px';
+    card.style.top = Math.max(16, Math.round((vh - ch) / 2 - 30)) + 'px';
+  }
+  function reposition() {
+    if (!active) return;
+    if (step >= TOTAL) { spot.style.display = 'none'; positionCenterCard(); return; }
+    const rect = getStepRect(step);
+    if (!rect) { spot.style.display = 'none'; positionCenterCard(); return; }
+    applySpot(rect);
+    placeCard(rect, step);
+  }
+
+  function renderStepCard(i) {
+    const st = STEPS[i];
+    badgeEl.textContent = (i + 1) + ' / ' + TOTAL;
+    titleEl.textContent = st.title;
+    bodyEl.innerHTML = st.html;
+    congratsEl.style.display = (i === 3 && step4Congrats) ? 'block' : 'none';
+    if (i === 3 && step4Congrats) congratsEl.textContent = '🎉 방금 계획 역 2개를 이었습니다! 이제 [📋 예타 신청] 순서예요.';
+    prevBtn.disabled = i === 0;
+    nextBtn.textContent = i === TOTAL - 1 ? '완료 ›' : '다음 ›';
+  }
+  function renderDone() {
+    spot.style.display = 'none';
+    badgeEl.textContent = '완료';
+    titleEl.textContent = '🎉 따라 누르기 가이드 완료!';
+    congratsEl.style.display = 'none';
+    bodyEl.innerHTML = `<div class="wt-sec"><span class="wt-tag">정리</span> <strong>노선 만들기 → 건설 모드 → 지도 이동·역 2개 → 예타 → 시설·연구 → 만족/월 손익</strong>까지 핵심 <strong>6단계</strong>를 모두 둘러봤습니다.</div>
+      <div class="wt-tip">언제든 상단 <strong>[? 도움말]</strong>을 눌러 튜토리얼과 이 가이드를 다시 열 수 있습니다. 즐겁게 노선을 지어 보세요!</div>`;
+    prevBtn.disabled = false;
+    nextBtn.textContent = '닫기';
+    requestAnimationFrame(positionCenterCard);
+  }
+  function showStep(i) {
+    step = i;
+    if (i >= TOTAL) { renderDone(); return; }
+    step4Congrats = (i === 3) ? step4Congrats : (i < 3 ? false : step4Congrats);
+    ensureVisibleForStep(i);
+    renderStepCard(i);
+    const gs = guideState();
+    if (i === 1) step2EntryTool = gs.tool || 'select';
+    if (i === 2) { step3EnteredAt = Date.now(); step3EntryStops = gs.selStops || 0; step3AutoFired = false; }
+    requestAnimationFrame(() => { reposition(); setTimeout(reposition, 80); setTimeout(reposition, 280); });
+  }
+  function startGuide() {
+    if (active) return;
+    active = true;
+    step4Congrats = false;
+    root.classList.add('show');
+    root.setAttribute('aria-hidden', 'false');
+    showStep(0);
+    if (tickTimer) clearInterval(tickTimer);
+    tickTimer = setInterval(tick, 180);
+  }
+  function endGuide() {
+    if (!active) return;
+    active = false;
+    root.classList.remove('show');
+    root.setAttribute('aria-hidden', 'true');
+    spot.style.display = 'none';
+    if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+  }
+  function tick() {
+    if (!active) return;
+    reposition();
+    if (step >= TOTAL) return;
+    const gs = guideState();
+    // ② 이미 건설 모드였다면 [노선 건설] 클릭을, 아니면 tool === 'build' 전환을 감지
+    if (step === 1 && step2EntryTool !== 'build' && gs.tool === 'build') { showStep(2); return; }
+    // ③ 계획 역이 2개 이상이 되면 축하 배너와 함께 ④ 예타 단계로 자동 진행 (이전으로 돌아온 경우는 제외 — 새로 이었을 때만 1회)
+    if (step === 2 && !step3AutoFired && (gs.selStops || 0) >= 2 && (gs.selStops || 0) > step3EntryStops && Date.now() - step3EnteredAt > 350) {
+      step3AutoFired = true;
+      step4Congrats = true;
+      showStep(3);
+      return;
+    }
+  }
+
+  // 클릭 감지 (캡처 단계 — 실제 버튼 클릭을 막지 않음)
+  document.addEventListener('click', (e) => {
+    if (!active) return;
+    const t = e.target;
+    if (!(t && t.closest)) return;
+    if (step === 0 && t.closest('#btn-create-line')) {
+      setTimeout(() => { if (active && step === 0) showStep(1); }, 160);
+    } else if (step === 1 && t.closest('#btn-dock-build')) {
+      setTimeout(() => { if (active && step === 1) showStep(2); }, 160);
+    }
+  }, true);
+  prevBtn.addEventListener('click', () => { if (step > 0) { step4Congrats = false; showStep(step - 1); } });
+  nextBtn.addEventListener('click', () => { if (step >= TOTAL) endGuide(); else if (step === TOTAL - 1) showStep(TOTAL); else showStep(step + 1); });
+  skipBtn.addEventListener('click', endGuide);
+  document.addEventListener('keydown', (e) => {
+    if (!active) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endGuide(); }
+  }, true);
+  window.addEventListener('resize', reposition);
+  window.addEventListener('scroll', reposition, true);
+  // ① 에서 만든 노선이 곧바로 건설 모드(tool=build)로 전환되므로: ② 진입 시 tool 이 이미 build 이면 클릭 감지로 진행
+  window.__v363StartGuide = startGuide;
+  window.__v363GuideActive = () => active;
 })();
 </script>
 </body>
