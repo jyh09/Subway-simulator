@@ -11152,7 +11152,7 @@ function renderAssemblyModal() {
         <span class="asm-opt-d">${escapeHtml(o.desc)}</span>
       </button>`).join('')}
     </div>
-    <div class="asm-prob">결과는 확률적입니다 (시나리오 가정값): 통과 <strong>25%</strong> · 일부 수정안 통과(보완) <strong>40%</strong> · 부결·보류 <strong>35%</strong> · 회기 쿨다운 ${ASSEMBLY_COOLDOWN_DAYS}일</div>`;
+    <div class="asm-prob">결과는 확률적입니다 (시나리오 가정값): 통과 <strong>25%</strong> · 일부 수정안 통과(보완) <strong>40%</strong> · 부결·보류 <strong>35%</strong> · 회기 쿨다운 ${ASSEMBLY_COOLDOWN_DAYS}일${getFareGroupModel(city).seniorShare <= 0 ? '<br/><span style="color:var(--danger);font-weight:700;">※ 현재 이 도시는 노약자 무임 비중이 0%(민영형 등)라, 통과해도 운임 수익 변화는 없고 민원·만족도 반응만 반영됩니다.</span>' : ''}</div>`;
   foot.innerHTML = `<span class="dim" style="margin-right:auto;align-self:center;">현재 노약자 무임 비중 ${city.params.freeRidePct || 0}% · 노약자 요금 비율 ${city.params.seniorFarePct ?? 0}%</span><button type="button" class="btn sm" id="btn-assembly-cancel">닫기</button>`;
   document.getElementById('modal-assembly').classList.add('show');
 }
