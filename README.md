@@ -2,7 +2,7 @@
 
 브라우저에서 바로 실행되는 단일 HTML 파일 기반 지하철 노선 설계 · 관제 · 경영 시뮬레이터입니다.
 
-**바로 실행:** https://jyh09.github.io/subway-simulator/
+**바로 실행:** https://jyh09.github.io/Subway-simulator/
 
 ## 주요 기능
 
